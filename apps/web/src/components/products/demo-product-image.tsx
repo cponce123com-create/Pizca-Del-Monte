@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 
 const demoImages = [
@@ -49,10 +50,13 @@ export function DemoProductImage({ name, src, alt, category, className, loading 
           <span className="px-4 text-center text-sm font-medium">{name}</span>
         </div>
       ) : (
-        <img
+        <Image
           src={imageSrc}
           alt={alt || name}
           loading={loading}
+          unoptimized
+          fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
           className={className || 'h-full w-full object-cover'}
           onError={() => {
             if (imageSrc === fallback) setFallbackFailed(true);

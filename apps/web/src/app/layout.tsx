@@ -27,7 +27,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 const publicUrl = process.env.NEXT_PUBLIC_APP_URL;
-const siteUrl = publicUrl && /^https?:\/\//.test(publicUrl) ? new URL(publicUrl) : undefined;
+const siteUrl = publicUrl && /^https?:\/\//.test(publicUrl)
+  ? new URL(publicUrl)
+  : new URL('https://pizca-web.onrender.com');
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: siteUrl } : {}),
