@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { formatPEN } from '@/lib/format';
 import { Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
-import { areSalesEnabled } from '@/lib/sales-mode';
+import { isOnlinePaymentCheckoutEnabled } from '@/lib/sales-mode';
 
 function salesUnavailable() {
   return NextResponse.json(
@@ -491,7 +491,7 @@ interface CheckoutSummary {
 
 // GET /api/checkout - Obtener resumen de checkout
 export async function GET(request: NextRequest) {
-  if (!areSalesEnabled()) return salesUnavailable();
+  if (!isOnlinePaymentCheckoutEnabled()) return salesUnavailable();
   try {
     const session = await auth();
     const userId = session?.user?.id ?? null;
@@ -602,7 +602,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/checkout?coupon=CODE - Aplicar cupón y recalcular
 export async function POST(request: NextRequest) {
-  if (!areSalesEnabled()) return salesUnavailable();
+  if (!isOnlinePaymentCheckoutEnabled()) return salesUnavailable();
   try {
     const session = await auth();
     const userId = session?.user?.id ?? null;

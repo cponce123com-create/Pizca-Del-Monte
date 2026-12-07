@@ -1,5 +1,13 @@
 # Estado de la tienda y requisitos para abrir ventas
 
+## Solicitudes por WhatsApp
+
+Desde el carrito se genera un PDF con una referencia y el subtotal de productos. El cliente puede compartir el documento desde un dispositivo compatible o descargarlo, abrir el chat de la tienda y adjuntarlo en WhatsApp. La disponibilidad, entrega e importe final se coordinan en el chat. El PDF es una solicitud y su generación no registra un pedido pagado, emite un comprobante fiscal ni reserva existencias.
+
+`STORE_WHATSAPP_NUMBER` configura el número de la tienda en formato internacional, solo dígitos. Con `DEMO_MODE=true` el PDF identifica la prueba y usa precios referenciales. Para aceptar solicitudes del catálogo real se requieren `DEMO_MODE=false`, `STORE_SALES_ENABLED=true`, PostgreSQL configurado y el número de atención. Mantener `STORE_ONLINE_PAYMENT_ENABLED=false` para usar el flujo de WhatsApp. No se necesitan credenciales de Mercado Pago ni NubeFact para este canal.
+
+## Revisión histórica
+
 Revisión de la rama main del 21 de noviembre de 2026. La tienda no está lista para aceptar pedidos reales. El catálogo y el carrito existen, pero la existencia de una pantalla o modelo de datos no demuestra que la funcionalidad esté terminada.
 
 ## Bloqueos principales

@@ -4,3 +4,7 @@ import { isDemoMode } from '@/lib/demo-mode';
 export function areSalesEnabled() {
   return process.env.STORE_SALES_ENABLED === 'true' && !isDemoMode();
 }
+
+export function isOnlinePaymentCheckoutEnabled() {
+  return process.env.STORE_ONLINE_PAYMENT_ENABLED === 'true' && areSalesEnabled();
+}

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { CartClient } from './CartClient';
 import { DemoCart } from './DemoCart';
+import { getStoreWhatsAppNumber, isWhatsAppCheckoutEnabled } from '@/lib/whatsapp-checkout';
 import { isDemoMode } from '@/lib/demo-mode';
 export const dynamic = 'force-dynamic';
 
@@ -10,5 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function CartPage() {
-  return isDemoMode() ? <DemoCart /> : <CartClient />;
+  const number = getStoreWhatsAppNumber();
+  return isDemoMode()
+    ? <DemoCart whatsappNumber={number} />
+    : <CartClient whatsappNumber={isWhatsAppCheckoutEnabled() ? number : null} />;
 }

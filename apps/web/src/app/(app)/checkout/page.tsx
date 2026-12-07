@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { isDemoMode } from '@/lib/demo-mode';
+import { isWhatsAppCheckoutEnabled } from '@/lib/whatsapp-checkout';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Compras en preparación - Pizca del Monte',
@@ -7,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function CheckoutPage() {
+  if (isDemoMode() || isWhatsAppCheckoutEnabled()) redirect('/carrito');
   return (
     <main className="container mx-auto max-w-2xl px-4 py-16 text-center">
       <h1 className="text-3xl font-semibold">Estamos preparando las compras en línea</h1>
