@@ -10,6 +10,7 @@ const nextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'br-square-sound-bekru8fy.storage.c-9.us-east-2.aws.neon.tech', pathname: '/catalogo-referencial/**' },
     ],
     formats: ['image/avif', 'image/webp'],
   },
