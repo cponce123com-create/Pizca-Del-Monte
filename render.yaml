@@ -101,8 +101,7 @@ services:
         generateValue: true
       - key: ADMIN_AUTH_SECRET
         generateValue: true
-      - key: NEXTAUTH_URL
-        value: https://pizca-admin.onrender.com
+      # Auth.js usa RENDER_EXTERNAL_URL. Configura AUTH_URL para un dominio propio.
       # NubeFact
       - key: NUBEFACT_API_URL
         value: https://api.nubefact.com/api/v1
