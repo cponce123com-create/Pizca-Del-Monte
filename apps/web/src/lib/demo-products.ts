@@ -98,10 +98,21 @@ const items: DemoItem[] = [
   { name: 'Pack Colección Pizca del Monte', slug: 'pack-coleccion-pizca-del-monte', price: 189, categoryIndex: 4, description: 'La selección más completa de la tienda para conocer nuestros favoritos peruanos.', size: '8 productos', imageIndex: 4, tag: 'Edición especial' },
 ];
 
+// Precios comparativos ficticios para probar la presentación de descuentos en demo.
+const demoCompareAtPrices: Record<string, number> = {
+  'pack-parrilla-peruana': 136,
+  'pack-sales-de-maras': 83,
+  'pack-aceites-y-vinagres': 155,
+  'pack-cocina-de-todos-los-dias': 92,
+  'pack-sabores-del-peru': 108,
+};
+
 export const demoProducts = items.map((item, i) => {
   const category = categories[item.categoryIndex];
   const image = imageUrls[item.imageIndex % imageUrls.length];
   const media = [{ id: `demo-media-${i + 1}`, url: image, alt: `${item.name} — Pizca del Monte` }];
+  const compareAtPrice = demoCompareAtPrices[item.slug] ?? null;
+  const discountPercent = compareAtPrice ? Math.round((compareAtPrice - item.price) / compareAtPrice * 100) : 0;
   return {
     id: `demo-${i + 1}`,
     sku: `DEMO-${String(i + 1).padStart(3, '0')}`,
@@ -111,10 +122,10 @@ export const demoProducts = items.map((item, i) => {
     description: `${item.description} Presentación demo de ${item.size}. Precio e imagen referenciales para explorar la tienda.`,
     type: 'SIMPLE',
     basePrice: item.price,
-    compareAtPrice: null,
+    compareAtPrice,
     formattedPrice: formatPEN(item.price),
-    formattedCompareAtPrice: null,
-    discountPercent: 0,
+    formattedCompareAtPrice: compareAtPrice ? formatPEN(compareAtPrice) : null,
+    discountPercent,
     brand: { id: 'demo-brand', name: 'Pizca del Monte', slug: 'pizca-del-monte', logo: null },
     categories: [{ id: category.slug, ...category, isPrimary: true }],
     primaryImage: media[0],
@@ -125,9 +136,9 @@ export const demoProducts = items.map((item, i) => {
       name: item.size,
       price: item.price,
       formattedPrice: formatPEN(item.price),
-      compareAtPrice: null,
-      formattedCompareAtPrice: null,
-      discountPercent: 0,
+      compareAtPrice,
+      formattedCompareAtPrice: compareAtPrice ? formatPEN(compareAtPrice) : null,
+      discountPercent,
       weight: null,
       trackInventory: false,
       inStock: true,
@@ -169,7 +180,8 @@ export function listDemoProducts(filters: Filters) {
     (filters.minPrice === undefined || product.basePrice >= filters.minPrice) &&
     (filters.maxPrice === undefined || product.basePrice <= filters.maxPrice) &&
     (!term || normalizeProductSearch(`${product.name} ${product.categories[0].name} ${product.sku} ${product.shortDescription}`).includes(term)) &&
-    (!filters.featured || product.isFeatured) && !filters.onSale
+    (!filters.featured || product.isFeatured) &&
+    (!filters.onSale || product.discountPercent > 0)
   );
   if (term && filters.sort === 'newest') result = result.sort((a, b) => Number(normalizeProductSearch(b.name).startsWith(term)) - Number(normalizeProductSearch(a.name).startsWith(term)));
   if (filters.sort === 'price_asc') result = result.sort((a, b) => a.basePrice - b.basePrice);
