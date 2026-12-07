@@ -4,7 +4,7 @@ import { auth } from '@/lib/auth/config';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ orderNumber: string }> }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -13,7 +13,7 @@ export async function GET(
       return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
     }
 
-    const { orderNumber } = await params;
+    const { id: orderNumber } = await params;
 
     const order = await prisma.order.findUnique({
       where: { orderNumber },
