@@ -17,6 +17,8 @@ beforeEach(() => {
   delete process.env.AUTH_URL;
   delete process.env.NEXTAUTH_URL;
   delete process.env.RENDER_EXTERNAL_URL;
+  delete process.env.STOREFRONT_URL;
+  process.env.ADMIN_DEMO_MODE = 'false';
 });
 
 afterEach(() => { process.env = original; });
@@ -51,4 +53,29 @@ test('redirige el demo al login del navegador sin exponer el host de escucha', (
   });
   expect(response.status).toBe(307);
   expect(response.headers.get('location')).toBe('https://admin-actual.onrender.com/login');
+});
+
+test.each(['/', '/tienda?orden=precio', '/producto/aji-amarillo'])(
+  'abre %s en la tienda pública',
+  (path) => {
+    process.env.STOREFRONT_URL = 'https://tienda.onrender.com';
+    const nextUrl = new URL(path, 'https://admin.onrender.com');
+    const response = middleware({ method: 'GET', nextUrl });
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(`https://tienda.onrender.com${path}`);
+  },
+);
+
+test.each([
+  ['GET', '/admin/productos', 'https://tienda.onrender.com'],
+  ['GET', '/login', 'https://tienda.onrender.com'],
+  ['GET', '/api/auth/session', 'https://tienda.onrender.com'],
+  ['POST', '/checkout', 'https://tienda.onrender.com'],
+  ['GET', '/', 'https://admin.onrender.com'],
+  ['GET', '/', 'http://tienda.onrender.com'],
+])('mantiene %s %s en el servidor de administración con %s', (method, path, storefrontUrl) => {
+  process.env.STOREFRONT_URL = storefrontUrl;
+  process.env.RENDER_EXTERNAL_URL = 'https://admin.onrender.com';
+  const nextUrl = new URL(path, 'http://0.0.0.0:10000');
+  expect(middleware({ method, nextUrl }).status).toBe(503);
 });
