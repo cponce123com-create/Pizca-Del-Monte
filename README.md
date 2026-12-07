@@ -649,6 +649,24 @@ Proyecto privado - Pizca del Monte SAC. Todos los derechos reservados.
 
 El panel se ejecuta como servicio independiente y su entrada es `/login`. Configura `DATABASE_URL`, `ADMIN_AUTH_SECRET` (32 caracteres o más, distinto del secreto de la tienda) y `AUTH_URL` (URL HTTPS del panel) en ese servicio. `NEXT_PUBLIC_APP_URL` debe apuntar a la tienda para que los QR de recetas abran la URL pública correcta.
 
+#### Crear el primer superadministrador real
+
+Con el esquema aplicado en PostgreSQL, ejecuta `pnpm db:create-superadmin` una sola vez en una terminal privada con el `DATABASE_URL` de la tienda. Define `ADMIN_BOOTSTRAP_EMAIL` y `ADMIN_BOOTSTRAP_PASSWORD` solo para ese proceso. La contraseña debe tener al menos 16 caracteres y un máximo de 72 bytes. El comando crea la cuenta con el rol `SUPERADMIN`, almacena un hash bcrypt y preserva cualquier cuenta existente. No carga datos de muestra.
+
+Si ya tienes `DATABASE_URL` en una terminal Bash del servicio, puedes ingresar los datos sin guardarlos en el historial:
+
+```bash
+read -r -p 'Correo del superadmin: ' admin_email
+read -rs -p 'Contraseña: ' admin_password
+printf '\n'
+ADMIN_BOOTSTRAP_EMAIL="$admin_email" ADMIN_BOOTSTRAP_PASSWORD="$admin_password" pnpm db:create-superadmin
+unset admin_email admin_password
+```
+
+En Render, el servicio separado debe usar el mismo PostgreSQL de la tienda y `ADMIN_DEMO_MODE=false`. Genera `ADMIN_AUTH_SECRET` en Render y configura `AUTH_URL` con la URL HTTPS del administrador si usas un dominio propio. El modo real no necesita una cuenta de demostración.
+
+#### Datos de prueba
+
 En una base de pruebas vacía con el esquema aplicado, puedes usar `pnpm db:seed` con `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` para crear la primera cuenta y cargar datos de muestra. El seed no modifica la contraseña ni los roles de una cuenta existente. Elimina las variables del seed cuando termines.
 
 Desde la raíz del repositorio, el servicio se compila con `pnpm db:generate && pnpm build:admin` y se inicia con `pnpm --filter @pizca/admin start`.

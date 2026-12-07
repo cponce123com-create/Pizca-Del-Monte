@@ -18,9 +18,9 @@ export async function adjustStock(id: string, expectedQuantity: number, form: Fo
 
   const outcome = await prisma.$transaction(async (tx) => {
     const item = await tx.inventoryItem.findUnique({
-      where: { id }, include: { _count: { select: { lots: true } } },
+      where: { id }, include: { _count: { select: { lots: true } }, variant: { select: { productId: true } } },
     });
-    if (!item?.productId || item.variantId || item._count.lots || data.data.quantity < item.reservedQty) return 'invalid';
+    if (!item?.productId || (item.variantId && item.variant?.productId !== item.productId) || item._count.lots || data.data.quantity < item.reservedQty) return 'invalid';
 
     if (item.quantity !== expectedQuantity) return 'conflict';
     const quantity = data.data.quantity;
@@ -33,7 +33,7 @@ export async function adjustStock(id: string, expectedQuantity: number, form: Fo
     if (!updated.count) return 'conflict';
     await tx.stockMovement.create({
       data: {
-        productId: item.productId, inventoryItemId: id, warehouseId: item.warehouseId,
+        productId: item.productId, variantId: item.variantId, inventoryItemId: id, warehouseId: item.warehouseId,
         type: delta > 0 ? 'ADJUSTMENT_IN' : 'ADJUSTMENT_OUT', quantity: delta,
         previousQty: item.quantity, newQty: quantity, notes: data.data.reason, performedBy: admin.id,
       },

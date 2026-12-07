@@ -8,7 +8,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const { saved, error } = await searchParams;
   const [items, movements] = await Promise.all([
     prisma.inventoryItem.findMany({
-      where: { productId: { not: null }, variantId: null }, take: 100, orderBy: { id: 'asc' },
+      where: { productId: { not: null } }, take: 100, orderBy: { id: 'asc' },
       select: { id: true, quantity: true, reservedQty: true, availableQty: true, _count: { select: { lots: true } },
         product: { select: { name: true, sku: true } } },
     }),

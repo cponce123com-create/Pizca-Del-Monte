@@ -3,6 +3,9 @@ import Credentials from 'next-auth/providers/credentials';
 import { compare } from 'bcryptjs';
 import { prisma } from '@pizca/database';
 import { z } from 'zod';
+import { configureAdminAuthOrigin } from './origin';
+
+configureAdminAuthOrigin();
 
 // Sesión independiente de la tienda pública.
 export const { handlers, auth, signIn, signOut } = NextAuth({

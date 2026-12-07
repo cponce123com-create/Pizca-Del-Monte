@@ -7,3 +7,5 @@ Antes de retirar el bloqueo se requiere: probar autenticación y autorización c
 El servicio separado necesitará `DATABASE_URL`, su URL de autenticación correspondiente y `ADMIN_AUTH_SECRET` aleatorio de al menos 32 caracteres, diferente del secreto de la tienda. Nunca se debe publicar el secreto ni enviarlo al cliente.
 
 El seed solo crea una cuenta nueva con privilegios si se configuran expresamente `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` (al menos 16 caracteres). Si la cuenta ya existe, no cambia su contraseña ni le asigna roles. No ejecutar el seed completo sobre datos de producción sin revisar previamente sus efectos; no utilizarlo como mecanismo de promoción de usuarios existentes.
+
+En Render, el administrador usa automáticamente la URL pública del servicio. Con un dominio propio, configura `AUTH_URL` con su origen HTTPS en el servicio del administrador. La URL interna `0.0.0.0:10000` corresponde a la escucha del servidor.
