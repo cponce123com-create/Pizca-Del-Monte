@@ -91,9 +91,9 @@ services:
         fromDatabase:
           name: pizca-db
           property: connectionString
-      # The admin demo can run alongside the database without touching production records.
+      # The production administrator uses accounts stored in PostgreSQL.
       - key: ADMIN_DEMO_MODE
-        value: "true"
+        value: "false"
       - key: ADMIN_DEMO_SECRET
         generateValue: true
       # Auth (separate from web)

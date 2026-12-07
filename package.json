@@ -18,6 +18,7 @@
     "db:generate": "pnpm --filter @pizca/database db:generate",
     "db:push": "pnpm --filter @pizca/database db:push",
     "db:migrate": "pnpm --filter @pizca/database db:migrate",
+    "db:create-superadmin": "pnpm --filter @pizca/database db:create-superadmin",
     "db:seed": "pnpm --filter @pizca/database db:seed",
     "db:studio": "pnpm --filter @pizca/database db:studio",
     "test": "pnpm -r --if-present test",
