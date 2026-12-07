@@ -75,6 +75,15 @@ interface Product {
   metaTitle: string | null;
   metaDescription: string | null;
   tags: string[];
+  demoDetails?: {
+    origin: string;
+    profile: string;
+    pairings: string[];
+    tip: string;
+    ingredients: string[];
+    storage: string;
+    occasion: string | null;
+  };
 }
 
 interface ProductDetailClientProps {
@@ -546,7 +555,7 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
           <Tabs defaultValue="descripcion" className="w-full">
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="descripcion">Descripción</TabsTrigger>
-              <TabsTrigger value="ingredientes">Ingredientes</TabsTrigger>
+              <TabsTrigger value="ingredientes">{product.categories.some(category => category.slug === 'packs-gourmet') ? 'Qué incluye' : product.categories.some(category => category.slug === 'accesorios') ? 'Ficha del artículo' : 'Ingredientes'}</TabsTrigger>
               <TabsTrigger value="uso">Modo de uso</TabsTrigger>
               <TabsTrigger value="resenas">{product.isDemo ? 'Opiniones demo' : `Reseñas (${product.reviewCount})`}</TabsTrigger>
             </TabsList>
@@ -564,10 +573,16 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
             <TabsContent value="ingredientes" className="space-y-4">
               <div className="prose prose-slate max-w-none">
                 {product.isDemo ? (
-                  <div className="space-y-3 leading-7 text-muted-foreground">
-                    <p><strong className="text-foreground">Ficha de demostración:</strong> la composición exacta de este artículo no está declarada en el catálogo de muestra.</p>
-                    <p>Antes de consumir un producto real, revisa su envase para confirmar ingredientes, alérgenos, lote, fecha de vencimiento y valores nutricionales. Esta página no sustituye su etiqueta ni debe usarse para tomar decisiones sobre alergias o necesidades médicas.</p>
-                    <p>Nombre, tamaño e imagen se muestran para probar la experiencia de compra; pueden cambiar cuando se carguen los datos verificados del producto.</p>
+                  <div className="space-y-6">
+                    {product.demoDetails && <>
+                      <div className="rounded-2xl bg-amber-50 p-5 text-amber-950"><p className="text-xs font-bold uppercase tracking-[0.15em] text-amber-800">Perfil de sabor y origen de referencia</p><p className="mt-2 leading-7">{product.demoDetails.profile}</p><p className="mt-3 text-sm leading-6"><strong>Inspiración:</strong> {product.demoDetails.origin}</p></div>
+                      <div className="grid gap-5 md:grid-cols-2">
+                        <section className="rounded-2xl border p-5"><h3 className="font-semibold">{product.categories.some(category => category.slug === 'packs-gourmet') ? 'Contenido del pack' : product.categories.some(category => category.slug === 'accesorios') ? 'Presentación' : 'Composición orientativa'}</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">{product.demoDetails.ingredients.map(entry => <li key={entry} className="flex gap-2"><span className="text-primary">•</span><span>{entry}</span></li>)}</ul></section>
+                        <section className="rounded-2xl border p-5"><h3 className="font-semibold">Ideas para llevarlo a la mesa</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">{product.demoDetails.pairings.map(entry => <li key={entry} className="flex gap-2"><span className="text-primary">•</span><span>{entry}</span></li>)}</ul>{product.demoDetails.occasion && <p className="mt-4 border-t pt-4 text-sm leading-6 text-muted-foreground"><strong className="text-foreground">Ideal para:</strong> {product.demoDetails.occasion}</p>}</section>
+                      </div>
+                      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 text-sm leading-6"><p><strong>Consejo de cocina:</strong> {product.demoDetails.tip}</p><p className="mt-3 text-muted-foreground"><strong className="text-foreground">Conservación:</strong> {product.demoDetails.storage}</p></div>
+                    </>}
+                    <p className="rounded-xl border border-amber-200 px-4 py-3 text-sm leading-6 text-amber-900"><strong>Importante:</strong> esta ficha es contenido de demostración. Ingredientes, alérgenos, material, origen, lote, vencimiento e información nutricional deben confirmarse en la etiqueta y con el proveedor antes de vender. No uses esta ficha para decisiones médicas o por alergias.</p>
                   </div>
                 ) : <p className="text-muted-foreground">La información de composición y etiquetado se mostrará cuando haya sido confirmada para esta presentación.</p>}
               </div>
@@ -577,17 +592,13 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
               <div className="prose prose-slate max-w-none space-y-3 leading-7 text-muted-foreground">
                 {product.isDemo ? (
                   <>
-                    <p><strong className="text-foreground">Ideas para usarlo:</strong> {product.categories.some(category => category.slug === 'packs-gourmet')
-                      ? 'abre el detalle de cada producto incluido y combina el pack según la ocasión: cocina diaria, parrilla o regalo.'
-                      : product.categories.some(category => category.slug === 'especias' || category.slug === 'mezclas-salsas')
-                        ? 'empieza con una cantidad pequeña, pruébalo en un aderezo o una preparación caliente y ajusta el sabor gradualmente.'
-                        : product.categories.some(category => category.slug === 'sales-gourmet')
-                          ? 'úsala en pequeñas pizcas para terminar el plato y ajustar el punto de sal al gusto.'
-                          : product.categories.some(category => category.slug === 'aceites-vinagres')
-                            ? 'pruébalo en una vinagreta, sobre vegetales o como toque final; revisa el envase antes de calentarlo.'
-                            : 'sigue las instrucciones de uso y limpieza del fabricante para el material y acabado del utensilio.'}</p>
-                    <p><strong className="text-foreground">Conservación general:</strong> mantén alimentos bien cerrados, en un lugar fresco y seco, lejos de la luz directa y de fuentes de calor. Sigue siempre las indicaciones particulares del envase.</p>
-                    <p>Estos consejos son generales y referenciales. La ficha demo no confirma materiales, composición, vida útil ni métodos de conservación de un producto real.</p>
+                    <p><strong className="text-foreground">Una forma sencilla de empezar:</strong> {product.demoDetails?.tip ?? 'Prueba una pequeña cantidad, ajusta al gusto y revisa siempre las indicaciones del envase real.'}</p>
+                    {product.demoDetails && <>
+                      <div><strong className="text-foreground">Combina bien con:</strong><ul className="mt-2 list-disc space-y-1 pl-6">{product.demoDetails.pairings.map(item => <li key={item}>{item}</li>)}</ul></div>
+                      <p><strong className="text-foreground">Conservación y cuidado:</strong> {product.demoDetails.storage}</p>
+                      {product.demoDetails.occasion && <p><strong className="text-foreground">Momento sugerido:</strong> {product.demoDetails.occasion} {product.demoDetails.tip}</p>}
+                    </>}
+                    <p>Son ideas culinarias para explorar el catálogo demo, no instrucciones de etiqueta ni promesas sobre el producto de venta. Confirma composición, material, vida útil y conservación con la información real del proveedor.</p>
                   </>
                 ) : <p>Revisa las indicaciones específicas del envase o del fabricante para usar y conservar esta presentación.</p>}
               </div>
