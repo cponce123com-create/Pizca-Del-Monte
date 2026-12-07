@@ -36,7 +36,7 @@ export function Hero() {
               </Button>
             </div>
             <div className="mt-9 flex flex-wrap gap-x-5 gap-y-3 text-xs text-foreground-muted">
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Precios referenciales en soles</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Precios en soles</span>
               <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> 50 productos + 10 packs</span>
             </div>
           </div>

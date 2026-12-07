@@ -51,3 +51,12 @@ test('entrega un File PDF al selector nativo de compartir', async () => {
     files: [expect.objectContaining({ name: `Pedido-${reference}.pdf`, type: 'application/pdf', size: pdf.size })],
   });
 });
+
+test('marca el mensaje de WhatsApp como prueba y no solicita un pago', async () => {
+  render(createElement(WhatsAppCheckout, { number: exampleNumber, cartId: 'carrito', test: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Generar pedido de prueba' }));
+
+  const chat = await screen.findByRole('link', { name: 'Abrir chat de la tienda' });
+  const url = new URL(chat.getAttribute('href')!);
+  expect(url.searchParams.get('text')).toMatch(/^PRUEBA .*no se requiere pago/);
+});

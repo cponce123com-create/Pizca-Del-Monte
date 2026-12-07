@@ -6,6 +6,7 @@ import { prisma } from '@pizca/database';
 import { auth } from '@/lib/auth/config';
 import { CART_COOKIE } from '@/lib/cart-session';
 import { isDemoMode } from '@/lib/demo-mode';
+import { isStoreCheckoutTestMode } from '@/lib/sales-mode';
 import { demoProducts } from '@/lib/demo-products';
 import { createOrderRequestPdf } from '@/lib/order-request-pdf';
 import { isWhatsAppCheckoutEnabled } from '@/lib/whatsapp-checkout';
@@ -22,9 +23,9 @@ function error(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers });
 }
 
-async function pdfResponse(lines: Parameters<typeof createOrderRequestPdf>[0]['lines'], demo: boolean) {
-  const reference = `${demo ? 'DEMO' : 'PDM'}-${randomUUID().slice(0, 12).toUpperCase()}`;
-  const pdf = await createOrderRequestPdf({ reference, date: new Date(), demo, lines });
+async function pdfResponse(lines: Parameters<typeof createOrderRequestPdf>[0]['lines'], demo: boolean, test = false) {
+  const reference = `${demo ? 'DEMO' : test ? 'PRUEBA' : 'PDM'}-${randomUUID().slice(0, 12).toUpperCase()}`;
+  const pdf = await createOrderRequestPdf({ reference, date: new Date(), demo, test, lines });
   return new NextResponse(Uint8Array.from(pdf), {
     headers: {
       ...headers,
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
       }
       lines.push({ name: variant.name || product.name, quantity, unitPrice: new Decimal(variant.price.toString()) });
     }
-    return await pdfResponse(lines, false);
+    return await pdfResponse(lines, false, isStoreCheckoutTestMode());
   } catch (cause) {
     console.error('No se pudo generar el PDF de WhatsApp', cause);
     return error('No se pudo preparar el PDF. Inténtalo otra vez.', 500);

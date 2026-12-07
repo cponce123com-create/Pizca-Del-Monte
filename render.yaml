@@ -21,10 +21,11 @@ services:
         fromDatabase:
           name: pizca-db
           property: connectionString
-      # Keep the public catalog in demo mode until real products and checkout are reviewed.
       - key: DEMO_MODE
-        value: "true"
+        value: "false"
       - key: STORE_SALES_ENABLED
+        value: "false"
+      - key: STORE_CHECKOUT_TEST_MODE
         value: "false"
       - key: STORE_WHATSAPP_NUMBER
         value: "51998130656"

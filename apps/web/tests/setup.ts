@@ -46,6 +46,7 @@ jest.mock('@pizca/database', () => ({
       deleteMany: jest.fn(),
     },
     product: {
+      fields: { basePrice: { name: 'basePrice' } },
       findUnique: jest.fn(),
       findMany: jest.fn(),
       count: jest.fn(),

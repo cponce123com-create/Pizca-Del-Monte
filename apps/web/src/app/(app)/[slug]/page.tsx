@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { DemoMerchandiseGrid } from '@/components/products/demo-merchandise-grid';
+import { getStorefrontInformation } from '@/lib/storefront-information';
+import { isDemoMode } from '@/lib/demo-mode';
 import { demoStorePages } from '@/lib/demo-store-content';
 
 export function generateStaticParams() {
@@ -10,7 +12,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const page = demoStorePages[slug];
+  const demoPage = Object.hasOwn(demoStorePages, slug) ? demoStorePages[slug] : undefined;
+  const page = isDemoMode() ? demoPage : await getStorefrontInformation(slug, demoPage?.title);
   return {
     title: page ? `${page.title} | Pizca del Monte` : 'Página no encontrada',
     description: page?.intro,
@@ -20,7 +23,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function StorefrontInformationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const page = demoStorePages[slug];
+  const demo = isDemoMode();
+  if (!demo && slug === 'ofertas') redirect('/tienda?onSale=true');
+  if (!demo && slug === 'packs') redirect('/tienda?type=BUNDLE');
+  if (!demo && slug === 'lista-deseos') redirect('/favoritos');
+
+  const demoPage = Object.hasOwn(demoStorePages, slug) ? demoStorePages[slug] : undefined;
+  const page = demo ? demoPage : await getStorefrontInformation(slug, demoPage?.title);
   if (!page) notFound();
 
   return (
@@ -41,18 +50,17 @@ export default async function StorefrontInformationPage({ params }: { params: Pr
       )}
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {page.sections.map((section, index) => (
+        {page.sections.map((section) => (
           <section key={section.heading} className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{String(index + 1).padStart(2, '0')}</p>
             <h2 className="mt-2 font-heading text-xl font-semibold">{section.heading}</h2>
-            <p className="mt-3 leading-7 text-muted-foreground">{section.text}</p>
+            <p className="mt-3 whitespace-pre-line leading-7 text-muted-foreground">{section.text}</p>
             {section.bullets && <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{section.bullets.map(item => <li key={item}>{item}</li>)}</ul>}
             {section.links && <div className="mt-4 flex flex-wrap gap-3">{section.links.map(link => <Link key={link.href} href={link.href} className="text-sm font-medium text-primary underline-offset-4 hover:underline">{link.label} →</Link>)}</div>}
           </section>
         ))}
       </div>
 
-      {page.productCollection && <DemoMerchandiseGrid collection={page.productCollection} />}
+      {demo && page.productCollection && <DemoMerchandiseGrid collection={page.productCollection} />}
 
       <div className="mt-9 flex flex-wrap gap-3">
         {page.cta && <Link href={page.cta.href} className="rounded-xl bg-primary px-6 py-3 font-medium text-primary-foreground transition hover:opacity-90">{page.cta.label}</Link>}

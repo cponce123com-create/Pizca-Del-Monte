@@ -12,10 +12,11 @@ interface OrderRequest {
   reference: string;
   date: Date;
   demo: boolean;
+  test?: boolean;
   lines: OrderRequestLine[];
 }
 
-export async function createOrderRequestPdf({ reference, date, demo, lines }: OrderRequest) {
+export async function createOrderRequestPdf({ reference, date, demo, test = false, lines }: OrderRequest) {
   const doc = new PDFDocument({
     size: 'A4',
     margin: 48,
@@ -34,10 +35,10 @@ export async function createOrderRequestPdf({ reference, date, demo, lines }: Or
   }).format(date);
 
   doc.fillColor('#23533e').font('Helvetica-Bold').fontSize(23).text('Pizca del Monte');
-  doc.moveDown(0.5).fillColor('#222222').fontSize(16).text(demo ? 'Pedido de demostración' : 'Solicitud de pedido');
+  doc.moveDown(0.5).fillColor('#222222').fontSize(16).text(demo ? 'Pedido de demostración' : test ? 'Solicitud de prueba' : 'Solicitud de pedido');
   doc.moveDown(0.5).font('Helvetica').fontSize(11).text(`Referencia: ${reference}`);
   doc.text(`Fecha: ${formattedDate}`);
-  doc.moveDown(0.5).font('Helvetica-Bold').text(demo ? 'Precios referenciales' : 'Pago pendiente de coordinación');
+  doc.moveDown(0.5).font('Helvetica-Bold').text(demo ? 'Precios referenciales' : test ? 'PRUEBA · Sin cobro ni despacho' : 'Pago pendiente de coordinación');
 
   const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
   const nameWidth = width - 164;
@@ -77,7 +78,9 @@ export async function createOrderRequestPdf({ reference, date, demo, lines }: Or
   doc.moveDown().font('Helvetica').fontSize(10).fillColor('#222222').text(
     demo
       ? 'Documento de demostración. Los productos y precios son de referencia.'
-      : 'Adjunta este PDF en WhatsApp para confirmar la disponibilidad, la entrega y el importe final con la tienda.',
+      : test
+        ? 'Documento para verificar el flujo de WhatsApp. No genera un pedido, pago ni despacho.'
+        : 'Adjunta este PDF en WhatsApp para confirmar la disponibilidad, la entrega y el importe final con la tienda.',
     left,
     doc.y,
     { width },

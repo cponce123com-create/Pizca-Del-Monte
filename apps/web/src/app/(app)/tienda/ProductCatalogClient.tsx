@@ -14,6 +14,7 @@ import { Loader2, Filter, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, 
 import { cn } from '@/lib/utils';
 import { DemoProductImage } from '@/components/products/demo-product-image';
 import { addDemoCartItem } from '@/lib/demo-cart';
+import type { CatalogCategory } from '@/lib/catalog-categories';
 import { useToast } from '@/hooks/use-toast';
 
 interface Product {
@@ -56,6 +57,7 @@ interface ProductsResponse {
 }
 
 interface ProductCatalogClientProps {
+  categories: CatalogCategory[];
   initialParams: {
     page?: string;
     sort?: string;
@@ -87,7 +89,7 @@ const PERU_DEPARTMENTS = [
   'Tumbes', 'Ucayali'
 ];
 
-export function ProductCatalogClient({ initialParams }: ProductCatalogClientProps) {
+export function ProductCatalogClient({ initialParams, categories }: ProductCatalogClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
@@ -133,6 +135,7 @@ export function ProductCatalogClient({ initialParams }: ProductCatalogClientProp
           params.set(key, String(value));
         }
       });
+      if (searchParams.get('type') === 'BUNDLE') params.set('type', 'BUNDLE');
       params.set('page', String(searchParams.get('page') || '1'));
 
       const response = await fetch(`/api/products?${params.toString()}`);
@@ -178,7 +181,7 @@ export function ProductCatalogClient({ initialParams }: ProductCatalogClientProp
       onSale: false,
     };
     setFilters(clearedFilters);
-    router.push('/tienda');
+    router.push(searchParams.get('type') === 'BUNDLE' ? '/tienda?type=BUNDLE' : '/tienda');
   };
 
   const hasActiveFilters = Object.entries(filters).some(([key, value]) => {
@@ -191,7 +194,7 @@ export function ProductCatalogClient({ initialParams }: ProductCatalogClientProp
       {/* Header con filtros móviles */}
       <div className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between p-4">
-          <h1 className="text-heading-md font-heading font-semibold">Tienda</h1>
+          <h1 className="text-heading-md font-heading font-semibold">{searchParams.get('type') === 'BUNDLE' ? 'Packs gourmet' : filters.onSale ? 'Ofertas' : 'Tienda'}</h1>
           <Button variant="outline" size="icon" onClick={() => setShowFilters(true)}>
             <Filter className="h-5 w-5" />
           </Button>
@@ -277,13 +280,7 @@ export function ProductCatalogClient({ initialParams }: ProductCatalogClientProp
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todas las categorías</SelectItem>
-                    <SelectItem value="especias">Especias</SelectItem>
-                    <SelectItem value="sales-gourmet">Sales Gourmet</SelectItem>
-                    <SelectItem value="aceites-vinagres">Aceites y Vinagres</SelectItem>
-
-                    <SelectItem value="mezclas-salsas">Mezclas y Salsas</SelectItem>
-                    <SelectItem value="packs-gourmet">Packs Gourmet</SelectItem>
-                    <SelectItem value="accesorios">Accesorios</SelectItem>
+                    {categories.map(({ slug, name }) => <SelectItem key={slug} value={slug}>{name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -352,7 +349,7 @@ export function ProductCatalogClient({ initialParams }: ProductCatalogClientProp
           {/* Toolbar superior */}
           <div className="sticky top-0 z-30 hidden items-center justify-between border-b border-border bg-background/95 p-5 backdrop-blur lg:flex">
             <div className="flex items-center gap-4">
-              <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Pizca del Monte</p><h1 className="text-heading-lg font-heading font-semibold tracking-tight">Tienda</h1></div>
+              <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Pizca del Monte</p><h1 className="text-heading-lg font-heading font-semibold tracking-tight">{searchParams.get('type') === 'BUNDLE' ? 'Packs gourmet' : filters.onSale ? 'Ofertas' : 'Tienda'}</h1></div>
               {hasActiveFilters && (
                 <Badge variant="secondary" className="gap-1">
                   <Tag className="h-3 w-3" />

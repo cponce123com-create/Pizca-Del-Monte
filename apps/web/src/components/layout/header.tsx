@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Menu, X, Search, ShoppingCart, User, Heart, Truck, RotateCcw, Shield, ChevronDown, Leaf } from 'lucide-react';
+import type { CatalogCategory } from '@/lib/catalog-categories';
 import { readDemoCart } from '@/lib/demo-cart';
 import { LiveSearch } from '@/components/layout/live-search';
 
@@ -16,17 +17,9 @@ const navigation = [
   { name: 'Recetas', href: '/recetas' },
 ];
 
-const dropdownItems = [
-  { name: 'Especias', href: '/tienda/categoria/especias', description: 'Ajíes, hierbas, semillas y mezclas' },
-  { name: 'Sales Gourmet', href: '/tienda/categoria/sales-gourmet', description: 'Maras, aromatizadas y de origen' },
-  { name: 'Aceites y Vinagres', href: '/tienda/categoria/aceites-vinagres', description: 'AOVE, infusionados y artesanales' },
-  { name: 'Mezclas y Salsas', href: '/tienda/categoria/mezclas-salsas', description: 'Aderezos y picantes peruanos' },
-  { name: 'Packs Gourmet', href: '/tienda/categoria/packs-gourmet', description: 'Regalos curados y temáticos' },
-  { name: 'Accesorios', href: '/tienda/categoria/accesorios', description: 'Morteros, molinillos, frascos' },
-];
-
 function CartCount({ isDemo }: { isDemo: boolean }) {
   const [count, setCount] = useState(0);
+  const pathname = usePathname();
 
   useEffect(() => {
     const fetchCartCount = async () => {
@@ -43,10 +36,11 @@ function CartCount({ isDemo }: { isDemo: boolean }) {
     };
 
     fetchCartCount();
+    window.addEventListener('pizca-cart-change', fetchCartCount);
     window.addEventListener('pizca-demo-cart-change', fetchCartCount);
     window.addEventListener('storage', fetchCartCount);
-    return () => { window.removeEventListener('pizca-demo-cart-change', fetchCartCount); window.removeEventListener('storage', fetchCartCount); };
-  }, [isDemo]);
+    return () => { window.removeEventListener('pizca-cart-change', fetchCartCount); window.removeEventListener('pizca-demo-cart-change', fetchCartCount); window.removeEventListener('storage', fetchCartCount); };
+  }, [isDemo, pathname]);
 
   if (count === 0) return null;
   return <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-terracotta-700 px-1 text-[10px] font-semibold text-white shadow-sm">{count > 99 ? '99+' : count}</span>;
@@ -66,7 +60,7 @@ function Brand() {
   );
 }
 
-export function Header({ isDemo = false }: { isDemo?: boolean }) {
+export function Header({ isDemo, categories }: { isDemo: boolean; categories: CatalogCategory[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -82,7 +76,7 @@ export function Header({ isDemo = false }: { isDemo?: boolean }) {
       <div className="bg-primary px-4 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/90">
         <div className="container flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5"><Truck className="h-3.5 w-3.5" /> Envíos sujetos a cobertura y confirmación</span>
-          <span className="hidden items-center gap-1.5 sm:inline-flex"><Shield className="h-3.5 w-3.5" /> Catálogo demo · precios referenciales</span>
+          {isDemo && <span className="hidden items-center gap-1.5 sm:inline-flex"><Shield className="h-3.5 w-3.5" /> Catálogo demo · precios referenciales</span>}
         </div>
       </div>
 
@@ -103,8 +97,8 @@ export function Header({ isDemo = false }: { isDemo?: boolean }) {
               {dropdownOpen && (
                 <div className="absolute left-0 top-full z-50 mt-2 w-80 rounded-2xl border border-border bg-background p-2 shadow-dropdown" role="menu">
                   <div className="px-3 pb-2 pt-2"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Explora la despensa</p></div>
-                  {dropdownItems.map((item) => (
-                    <Link key={item.name} href={item.href} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ivory-100" onClick={(e) => { e.preventDefault(); handleNavigate(item.href); }}>
+                  {categories.map((item) => (
+                    <Link key={item.slug} href={`/tienda/categoria/${item.slug}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ivory-100" onClick={(e) => { e.preventDefault(); handleNavigate(`/tienda/categoria/${item.slug}`); }}>
                       <span className="font-medium text-foreground">{item.name}</span><span className="text-right text-xs text-foreground-muted">{item.description}</span>
                     </Link>
                   ))}
@@ -127,7 +121,7 @@ export function Header({ isDemo = false }: { isDemo?: boolean }) {
           <div id="mobile-menu" className="border-t border-border py-4 lg:hidden" role="dialog" aria-label="Menú móvil">
             <div className="grid gap-1">
               {navigation.map((item) => <Link key={item.name} href={item.href} className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground-muted hover:bg-ivory-100 hover:text-primary" onClick={(e) => { e.preventDefault(); handleNavigate(item.href); }}>{item.name}</Link>)}
-              <div className="mt-2 border-t border-border pt-3"><p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Categorías</p>{dropdownItems.map((item) => <Link key={item.name} href={item.href} className="block rounded-xl px-3 py-2 text-sm text-foreground-muted hover:bg-ivory-100 hover:text-primary" onClick={(e) => { e.preventDefault(); handleNavigate(item.href); }}>{item.name}</Link>)}</div>
+              <div className="mt-2 border-t border-border pt-3"><p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Categorías</p>{categories.map((item) => <Link key={item.slug} href={`/tienda/categoria/${item.slug}`} className="block rounded-xl px-3 py-2 text-sm text-foreground-muted hover:bg-ivory-100 hover:text-primary" onClick={(e) => { e.preventDefault(); handleNavigate(`/tienda/categoria/${item.slug}`); }}>{item.name}</Link>)}</div>
             </div>
           </div>
         )}

@@ -1,8 +1,12 @@
 import { isDemoMode } from '@/lib/demo-mode';
 
-/** Sales require an explicit opt-in and must never run while demo mode is active. */
+export function isStoreCheckoutTestMode() {
+  return process.env.STORE_CHECKOUT_TEST_MODE === 'true' && !isDemoMode();
+}
+
+/** Commercial checkout requires a separate opt-in outside test and demo modes. */
 export function areSalesEnabled() {
-  return process.env.STORE_SALES_ENABLED === 'true' && !isDemoMode();
+  return process.env.STORE_SALES_ENABLED === 'true' && !isDemoMode() && !isStoreCheckoutTestMode();
 }
 
 export function isOnlinePaymentCheckoutEnabled() {

@@ -50,7 +50,7 @@ interface CartResponse {
 
 import { WhatsAppCheckout } from './WhatsAppCheckout';
 
-export function CartClient({ whatsappNumber }: { whatsappNumber: string | null }) {
+export function CartClient({ whatsappNumber, testCheckout }: { whatsappNumber: string | null; testCheckout: boolean }) {
   const router = useRouter();
   const { toast } = useToast();
   const [cart, setCart] = useState<CartResponse | null>(null);
@@ -104,6 +104,7 @@ export function CartClient({ whatsappNumber }: { whatsappNumber: string | null }
       if (newCartId) setCartId(newCartId);
 
       await fetchCart();
+      window.dispatchEvent(new Event('pizca-cart-change'));
     } catch (error) {
       console.error('Error updating cart:', error);
       toast({ title: 'Error', description: error instanceof Error ? error.message : 'Error al actualizar cantidad', variant: 'destructive' });
@@ -135,6 +136,7 @@ export function CartClient({ whatsappNumber }: { whatsappNumber: string | null }
       if (newCartId) setCartId(newCartId);
 
       await fetchCart();
+      window.dispatchEvent(new Event('pizca-cart-change'));
     } catch (error) {
       console.error('Error removing item:', error);
       toast({ title: 'Error', description: 'Error al eliminar producto', variant: 'destructive' });
@@ -160,6 +162,7 @@ export function CartClient({ whatsappNumber }: { whatsappNumber: string | null }
       if (newCartId) setCartId(newCartId);
 
       await fetchCart();
+      window.dispatchEvent(new Event('pizca-cart-change'));
     } catch (error) {
       console.error('Error clearing cart:', error);
       toast({ title: 'Error', description: 'Error al vaciar carrito', variant: 'destructive' });
@@ -237,6 +240,7 @@ export function CartClient({ whatsappNumber }: { whatsappNumber: string | null }
                 <WhatsAppCheckout
                   key={JSON.stringify([cart.id, cart.items.map(({ id, quantity, unitPrice }) => [id, quantity, unitPrice])])}
                   number={whatsappNumber}
+                  test={testCheckout}
                   cartId={cart.id}
                 />
               ) : null}
@@ -417,7 +421,7 @@ function CartSummary({ formattedSubtotal, itemCount, checkout }: { formattedSubt
             <span className="font-medium">{formattedSubtotal}</span>
           </div>
           <Separator />
-          {checkout ?? <p className="text-body-sm text-muted-foreground">Los pedidos por WhatsApp estarán disponibles cuando la tienda esté configurada.</p>}
+          {checkout ?? <p className="text-body-sm text-muted-foreground">Las solicitudes por WhatsApp están pausadas.</p>}
           <Button className="w-full" variant="outline" asChild>
             <Link href="/tienda">Seguir explorando</Link>
           </Button>

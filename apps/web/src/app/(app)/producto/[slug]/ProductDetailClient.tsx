@@ -535,7 +535,7 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
               <div className="border-t pt-4 space-y-3">
                 <div className="flex items-center gap-3 text-body-sm text-muted-foreground">
                   <Truck className="h-5 w-5 text-primary" />
-                  <span>Consulta la guía de <Link href="/envios-y-cobertura" className="underline underline-offset-4">envíos y cobertura demo</Link>.</span>
+                  <span>Consulta la guía de <Link href="/envios-y-cobertura" className="underline underline-offset-4">envíos y cobertura</Link>.</span>
                 </div>
                 <div className="flex items-center gap-3 text-body-sm text-muted-foreground">
                   <RotateCcw className="h-5 w-5 text-primary" />

@@ -6,10 +6,10 @@ import type { DemoCartItem } from '@/lib/demo-cart';
 import { getWhatsAppCheckoutLink } from '@/lib/whatsapp-checkout';
 
 type Props =
-  | { number: string; cartId: string; demoItems?: never }
-  | { number: string | null; cartId?: never; demoItems: DemoCartItem[] };
+  | { number: string; cartId: string; demoItems?: never; test?: boolean }
+  | { number: string | null; cartId?: never; demoItems: DemoCartItem[]; test?: never };
 
-export function WhatsAppCheckout({ number, cartId, demoItems }: Props) {
+export function WhatsAppCheckout({ number, cartId, demoItems, test = false }: Props) {
   const [prepared, setPrepared] = useState<{ file: File; reference: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -82,7 +82,7 @@ export function WhatsAppCheckout({ number, cartId, demoItems }: Props) {
           {canShare && number && <Button className="w-full" onClick={share}>Compartir PDF</Button>}
           {number && (
             <Button className="w-full" variant={canShare ? 'outline' : 'primary'} asChild>
-              <a href={getWhatsAppCheckoutLink(number, prepared.reference, demo)} target="_blank" rel="noopener noreferrer">
+              <a href={getWhatsAppCheckoutLink(number, prepared.reference, demo, test)} target="_blank" rel="noopener noreferrer">
                 Abrir chat de la tienda
               </a>
             </Button>
@@ -92,10 +92,10 @@ export function WhatsAppCheckout({ number, cartId, demoItems }: Props) {
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {demo ? 'Genera un PDF con los productos y precios de muestra.' : 'Prepara tu pedido y coordina el pago y la entrega con la tienda en WhatsApp.'}
+            {demo ? 'Genera un PDF con los productos y precios de muestra.' : test ? 'Prueba el PDF y WhatsApp con los productos del carrito. Esta prueba no genera pedidos, cobros ni despachos.' : 'Prepara tu pedido y coordina el pago y la entrega con la tienda en WhatsApp.'}
           </p>
           <Button className="w-full" size="lg" disabled={pending} onClick={prepare}>
-            {pending ? 'Preparando PDF…' : demo ? 'Generar PDF de prueba' : 'Pagar por WhatsApp'}
+            {pending ? 'Preparando PDF…' : demo ? 'Generar PDF de prueba' : test ? 'Generar pedido de prueba' : 'Pagar por WhatsApp'}
           </Button>
         </>
       )}

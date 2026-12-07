@@ -11,6 +11,8 @@ const querySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(12),
   sort: z.enum(['newest', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'popular']).default('newest'),
   category: z.string().optional(),
+  type: z.enum(['BUNDLE']).optional(),
+  ids: z.array(z.string().cuid()).max(100),
   brand: z.string().optional(),
   minPrice: z.coerce.number().nonnegative().optional(),
   maxPrice: z.coerce.number().nonnegative().optional(),
@@ -25,7 +27,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const parsed = querySchema.safeParse(Object.fromEntries(searchParams));
+    const parsed = querySchema.safeParse({ ...Object.fromEntries(searchParams), ids: searchParams.getAll('id') });
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -34,16 +36,18 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { page, limit, sort, category, brand, minPrice, maxPrice, search, inStock, featured, onSale } = parsed.data;
+    const { page, limit, sort, category, brand, minPrice, maxPrice, search, inStock, featured, onSale, type, ids } = parsed.data;
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
       return NextResponse.json({ error: 'El precio mínimo no puede superar al máximo' }, { status: 400 });
     }
-    if (isDemoMode()) return NextResponse.json(listDemoProducts({ page, limit, sort, category, brand, minPrice, maxPrice, search, inStock, featured, onSale }), { headers: { 'Cache-Control': 'no-store' } });
+    if (isDemoMode()) return NextResponse.json(listDemoProducts({ page, limit, sort, category, brand, minPrice, maxPrice, search, inStock, featured, onSale, type }), { headers: { 'Cache-Control': 'no-store' } });
     const skip = (page - 1) * limit;
 
     // Construir where
     const where: Prisma.ProductWhereInput = {
       status: 'ACTIVE',
+      type,
+      ...(ids.length > 0 && { id: { in: ids } }),
     };
 
     if (category) {
@@ -81,7 +85,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (onSale) {
-      where.compareAtPrice = { not: null, gt: 0 };
+      where.compareAtPrice = { gt: prisma.product.fields.basePrice };
     }
 
     // OrderBy

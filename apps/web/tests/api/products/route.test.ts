@@ -184,7 +184,7 @@ describe('/api/products', () => {
     expect(prisma.product.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          compareAtPrice: { not: null, gt: 0 },
+          compareAtPrice: { gt: prisma.product.fields.basePrice },
         }),
       })
     );

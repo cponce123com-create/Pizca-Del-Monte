@@ -292,10 +292,11 @@ export function normalizeProductSearch(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
 }
 
-type Filters = { page: number; limit: number; sort: string; category?: string; brand?: string; minPrice?: number; maxPrice?: number; search?: string; inStock?: boolean; featured?: boolean; onSale?: boolean };
+type Filters = { type?: 'BUNDLE'; page: number; limit: number; sort: string; category?: string; brand?: string; minPrice?: number; maxPrice?: number; search?: string; inStock?: boolean; featured?: boolean; onSale?: boolean };
 export function listDemoProducts(filters: Filters) {
   const term = filters.search ? normalizeProductSearch(filters.search) : '';
   let result = demoProducts.filter(product =>
+    (!filters.type || product.type === filters.type) &&
     (!filters.category || product.categories.some(category => category.slug === filters.category)) &&
     (!filters.brand || product.brand.slug === filters.brand) &&
     (filters.minPrice === undefined || product.basePrice >= filters.minPrice) &&

@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { getCatalogCategories } from '@/lib/catalog-categories';
 import { ProductCatalogClient } from './ProductCatalogClient';
 
 export const metadata: Metadata = {
@@ -22,6 +23,6 @@ interface ProductCatalogPageProps {
 }
 
 export default async function ProductCatalogPage({ searchParams }: ProductCatalogPageProps) {
-  const params = await searchParams;
-  return <ProductCatalogClient initialParams={params} />;
+  const [params, categories] = await Promise.all([searchParams, getCatalogCategories()]);
+  return <ProductCatalogClient initialParams={params} categories={categories} />;
 }
