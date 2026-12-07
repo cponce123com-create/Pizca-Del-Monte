@@ -36,6 +36,7 @@ export async function GET(request: NextRequest) {
         userId: admin.id,
         action: 'EXPORT',
         entityType: 'ComplaintBookEntry',
+        entityId: `export:${dateFrom}:${dateTo}`,
         metadata: { dateFrom, dateTo, count: complaints.length },
       },
     });

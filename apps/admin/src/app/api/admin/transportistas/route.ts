@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
           skip,
           take: limit,
           include: {
-            _count: { select: { zones: true, shipments: true, rules: true } },
+            _count: { select: { shippingZones: true, shipments: true, ShippingRule: true } },
           },
         }),
         prisma.carrier.count(),
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
           take: limit,
           include: {
             carrier: { select: { id: true, name: true, code: true } },
-            _count: { select: { rates: true, rules: true } },
+            _count: { select: { rates: true, ShippingRule: true } },
           },
         }),
         prisma.shippingZone.count(),
@@ -95,13 +95,13 @@ export async function GET(request: NextRequest) {
     const carriers = await prisma.carrier.findMany({
       orderBy: { priority: 'desc' },
       include: {
-        zones: {
+        shippingZones: {
           include: {
             rates: { orderBy: { sortOrder: 'asc' } },
-            _count: { select: { rates: true, rules: true } },
+            _count: { select: { rates: true, ShippingRule: true } },
           },
         },
-        _count: { select: { zones: true, shipments: true, rules: true } },
+        _count: { select: { shippingZones: true, shipments: true, ShippingRule: true } },
       },
     });
 

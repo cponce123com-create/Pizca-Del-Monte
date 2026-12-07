@@ -8,6 +8,8 @@ type ProductValues = {
   description: string | null;
   basePrice: { toString(): string };
   status: string;
+  categoryId?: string;
+  imageUrl?: string;
 };
 
 const labels = {
@@ -15,7 +17,7 @@ const labels = {
   OUT_OF_STOCK: 'Agotado', DISCONTINUED: 'Descontinuado',
 };
 
-export function ProductForm({ product, error }: { product?: ProductValues; error?: string }) {
+export function ProductForm({ product, error, categories = [] }: { product?: ProductValues; error?: string; categories?: Array<{ id: string; name: string }> }) {
   return <form action={saveProduct.bind(null, product?.id ?? null)} className="grid gap-4 rounded-xl border p-5 sm:grid-cols-2">
     {error && <p role="alert" className="text-red-700 sm:col-span-2">
       {error === 'duplicate' ? 'El SKU o la URL ya están en uso.' : 'Revisa los campos e inténtalo de nuevo.'}
@@ -27,6 +29,8 @@ export function ProductForm({ product, error }: { product?: ProductValues; error
     <label className="grid gap-1">Estado<select className="rounded border p-2" name="status" defaultValue={product?.status ?? 'DRAFT'}>
       {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
+    <label className="grid gap-1">Categoría<select className="rounded border p-2" name="categoryId" defaultValue={product?.categoryId ?? ''}><option value="">Sin categoría</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+    <label className="grid gap-1 sm:col-span-2">URL de imagen principal<input className="rounded border p-2" name="imageUrl" type="url" maxLength={2048} placeholder="https://…" defaultValue={product?.imageUrl ?? ''} /><span className="text-xs text-muted-foreground">Se puede reemplazar después por carga directa a Cloudinary.</span></label>
     <label className="grid gap-1 sm:col-span-2">Descripción<textarea className="rounded border p-2" name="description" rows={4} maxLength={10000} defaultValue={product?.description ?? ''} /></label>
     <button className="w-fit rounded bg-primary px-4 py-2 text-primary-foreground" type="submit">Guardar producto</button>
   </form>;

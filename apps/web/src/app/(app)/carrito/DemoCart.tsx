@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { demoProducts } from '@/lib/demo-products';
 import { readDemoCart, writeDemoCart, type DemoCartItem } from '@/lib/demo-cart';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { DemoProductImage } from '@/components/products/demo-product-image';
 
 export function DemoCart() {

@@ -1,7 +1,7 @@
 import { GET, POST } from '@/app/api/checkout/route';
 import { prisma } from '@pizca/database';
 import { auth } from '@/lib/auth/config';
-import { mockCart, mockShippingMethods, mockPaymentMethods, mockSavedAddresses, mockOrder, mockCoupon, resetMocks } from '@/tests/setup';
+import { mockCart, mockShippingMethods, mockPaymentMethods, mockSavedAddresses, mockOrder, mockCoupon, resetMocks } from '../../setup';
 
 // Mock NextRequest
 function createMockRequest(method: string, body?: any, searchParams?: Record<string, string>) {
@@ -40,6 +40,7 @@ describe('/api/checkout', () => {
               id: 'zone_1',
               name: 'Lima Metropolitana',
               carrierId: 'carrier_1',
+              countries: ['PE'],
               regions: ['Lima'],
               provinces: ['Lima'],
               districts: ['Miraflores', 'San Isidro'],
@@ -70,19 +71,20 @@ describe('/api/checkout', () => {
 
       expect(response.status).toBe(200);
       const data = await response.json();
-      expect(data.cart.id).toBe('cart_test_123');
+      expect(response.headers.get('x-cart-id')).toBe('cart_test_123');
       expect(data.shippingMethods).toHaveLength(1);
       expect(data.shippingMethods[0].name).toBe('Envío Estándar');
       expect(data.paymentMethods).toHaveLength(5);
       expect(data.savedAddresses).toHaveLength(1);
-      expect(data.totals.subtotal).toBe(51.00);
-      expect(data.totals.tax).toBeCloseTo(9.18, 1);
+      expect(data.cart.subtotal).toBe(51.00);
+      expect(data.tax).toBeCloseTo(9.18, 1);
       expect(response.headers.get('x-cart-id')).toBe('cart_test_123');
     });
 
     it('returns checkout summary for guest user', async () => {
       const guestCart = { ...mockCart, userId: null };
       jest.mocked(prisma.cart.findUnique).mockResolvedValue(guestCart);
+      jest.mocked(prisma.cart.create).mockResolvedValue({ id: 'cart_test_123' } as any);
       jest.mocked(prisma.address.findMany).mockResolvedValue([]);
       jest.mocked(prisma.carrier.findMany).mockResolvedValue([]);
       jest.mocked(auth).mockResolvedValue(null);
@@ -92,7 +94,7 @@ describe('/api/checkout', () => {
 
       expect(response.status).toBe(200);
       const data = await response.json();
-      expect(data.cart.id).toBe('cart_test_123');
+      expect(response.headers.get('x-cart-id')).toBe('cart_test_123');
       expect(data.savedAddresses).toHaveLength(0);
     });
 
@@ -104,7 +106,7 @@ describe('/api/checkout', () => {
       const request = createMockRequest('GET');
       const response = await GET(request);
 
-      expect(response.status).toBe(200); // Returns summary even if empty, validation happens on POST
+      expect(response.status).toBe(400);
     });
 
     it('returns 500 on database error', async () => {
@@ -170,7 +172,7 @@ describe('/api/checkout', () => {
         department: 'Lima',
       },
       paymentMethod: 'MERCADO_PAGO',
-      shippingMethodId: 'rate_1',
+      shippingMethodId: 'carrier_1-zone_1-rate_1',
       couponCode: '',
       useSavedAddress: false,
     };
@@ -187,11 +189,13 @@ describe('/api/checkout', () => {
           slug: 'olva',
           code: 'OLVA',
           isActive: true,
+          ShippingRule: [],
           shippingZones: [
             {
               id: 'zone_1',
               name: 'Lima Metropolitana',
               carrierId: 'carrier_1',
+              countries: ['PE'],
               regions: ['Lima'],
               provinces: ['Lima'],
               districts: ['Miraflores'],
@@ -221,6 +225,7 @@ describe('/api/checkout', () => {
 
       // Mock transaction
       const mockTx = {
+        address: { create: jest.fn().mockResolvedValue({ id: 'addr_new_1' }) },
         order: { create: jest.fn().mockResolvedValue(mockOrder) },
         orderItem: { create: jest.fn().mockResolvedValue({}) },
         orderCoupon: { create: jest.fn().mockResolvedValue({}) },
@@ -284,7 +289,7 @@ describe('/api/checkout', () => {
       jest.mocked(prisma.carrier.findMany).mockResolvedValue([]);
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('POST', { ...validOrderData, shippingMethodId: 'rate_1' });
+      const request = createMockRequest('POST', { ...validOrderData, shippingMethodId: 'carrier_1-zone_1-rate_1' });
       const response = await POST(request);
 
       expect(response.status).toBe(409);
@@ -306,6 +311,7 @@ describe('/api/checkout', () => {
               id: 'zone_1',
               name: 'Lima Metropolitana',
               carrierId: 'carrier_1',
+              countries: ['PE'],
               regions: ['Lima'],
               provinces: ['Lima'],
               districts: ['Miraflores'],
@@ -332,6 +338,7 @@ describe('/api/checkout', () => {
       jest.mocked(prisma.address.create).mockResolvedValue({ id: 'addr_new_1', ...validOrderData.shippingAddress });
 
       const mockTx = {
+        address: { create: jest.fn().mockResolvedValue({ id: 'addr_new_1' }) },
         order: { create: jest.fn().mockResolvedValue(mockOrder) },
         orderItem: { create: jest.fn().mockResolvedValue({}) },
         orderCoupon: { create: jest.fn().mockResolvedValue({}) },
@@ -367,6 +374,7 @@ describe('/api/checkout', () => {
               id: 'zone_1',
               name: 'Lima Metropolitana',
               carrierId: 'carrier_1',
+              countries: ['PE'],
               regions: ['Lima'],
               provinces: ['Lima'],
               districts: ['Miraflores'],
@@ -393,6 +401,7 @@ describe('/api/checkout', () => {
       jest.mocked(prisma.address.create).mockResolvedValue({ id: 'addr_new_1', ...validOrderData.shippingAddress });
 
       const mockTx = {
+        address: { create: jest.fn().mockResolvedValue({ id: 'addr_new_1' }) },
         order: { create: jest.fn().mockResolvedValue(mockOrder) },
         orderItem: { create: jest.fn().mockResolvedValue({}) },
         orderCoupon: { create: jest.fn().mockResolvedValue({}) },

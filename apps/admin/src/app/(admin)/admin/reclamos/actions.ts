@@ -11,7 +11,7 @@ const responseFields = z.object({
   response: z.string().trim().min(10).max(5000),
   status: z.enum(['EN_TRAMITE', 'RESUELTO', 'ARCHIVADO', 'RECHAZADO']),
   resolutionCode: z.string().trim().max(20).optional().nullable(),
-  followUpRequired: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
+  followUpRequired: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
   followUpDate: z.string().datetime().optional().nullable(),
 });
 
@@ -83,7 +83,7 @@ export async function exportComplaints(startDate: string, endDate: string) {
   });
 
   await prisma.auditLog.create({
-    data: { userId: admin.id, action: 'EXPORT', entityType: 'ComplaintBookEntry', metadata: { startDate, endDate, count: complaints.length } },
+    data: { userId: admin.id, action: 'EXPORT', entityType: 'ComplaintBookEntry', entityId: `export-${Date.now()}`, metadata: { startDate, endDate, count: complaints.length } },
   });
 
   return complaints;

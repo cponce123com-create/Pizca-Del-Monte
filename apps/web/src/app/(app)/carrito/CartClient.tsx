@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, ShoppingBag, Trash2, Heart, Plus, Minus, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { useToast } from '@/hooks/use-toast';
 
 interface CartItem {

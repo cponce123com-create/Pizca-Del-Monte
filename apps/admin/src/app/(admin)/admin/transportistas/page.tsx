@@ -121,7 +121,7 @@ export default function TransportistasPage() {
         )}
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="carriers"><Truck className="h-4 w-4 mr-2" /> Transportistas</TabsTrigger>
           <TabsTrigger value="zonas"><MapPin className="h-4 w-4 mr-2" /> Zonas</TabsTrigger>

@@ -1,12 +1,14 @@
 import '@testing-library/jest-dom';
+import { TextDecoder, TextEncoder } from 'node:util';
+import { ReadableStream, TransformStream, WritableStream } from 'node:stream/web';
 
 // Mock environment variables
 process.env.NEXTAUTH_SECRET = 'test-secret-key-for-testing-only';
 process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
 process.env.UPSTASH_REDIS_REST_URL = 'http://localhost:8079';
 process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
-process.env.NODE_ENV = 'test';
-process.env.DEMO_MODE = 'true';
+process.env.DEMO_MODE = 'false';
+process.env.STORE_SALES_ENABLED = 'true';
 process.env.MERCADOPAGO_ACCESS_TOKEN = 'TEST-123456';
 process.env.MERCADOPAGO_PUBLIC_KEY = 'TEST-PUB-123456';
 process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
@@ -46,9 +48,6 @@ jest.mock('@pizca/database', () => ({
       findMany: jest.fn(),
       count: jest.fn(),
     },
-    productVariant: {
-      findUnique: jest.fn(),
-    },
     order: {
       findUnique: jest.fn(),
       findMany: jest.fn(),
@@ -87,6 +86,7 @@ jest.mock('@pizca/database', () => ({
       update: jest.fn(),
     },
     productVariant: {
+      findUnique: jest.fn(),
       update: jest.fn(),
     },
     carrier: {
@@ -101,6 +101,18 @@ jest.mock('@pizca/database', () => ({
     shippingRule: {
       findMany: jest.fn(),
     },
+    document: {
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
+    accountingEntry: {
+      create: jest.fn(),
+    },
+    account: {
+      findMany: jest.fn(),
+    },
     $transaction: jest.fn((fn) => fn(jest.mocked(prisma))),
     auditLog: {
       create: jest.fn(),
@@ -113,27 +125,34 @@ jest.mock('@/lib/auth/config', () => ({
   auth: jest.fn(),
 }));
 
-// Mock formatPEN
-jest.mock('@pizca/utils', () => ({
-  formatPEN: (amount: number) => `S/ ${amount.toFixed(2)}`,
-}));
-
 // Mock Mercado Pago
-jest.mock('mercadopago', () => ({
-  MercadoPagoConfig: jest.fn().mockImplementation(() => ({})),
-  Preference: jest.fn().mockImplementation(() => ({
-    create: jest.fn().mockResolvedValue({
-      id: 'pref_test_123',
-      init_point: 'https://www.mercadopago.com/checkout/v1/redirect?pref_id=pref_test_123',
-    }),
-  })),
-}));
+jest.mock('mercadopago', () => {
+  class MockPayment { async get() { return {}; } }
+  MockPayment.prototype.get = jest.fn().mockResolvedValue({});
+  return {
+    __esModule: true,
+    default: jest.fn().mockImplementation(() => ({})),
+    MercadoPagoConfig: jest.fn().mockImplementation(() => ({})),
+    Payment: MockPayment,
+    Preference: class Preference { async create() { return { id: 'pref_test_123', init_point: 'https://www.mercadopago.com/checkout/v1/redirect?pref_id=pref_test_123' }; } },
+  };
+});
 
 // Global test utilities
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
+global.ReadableStream = ReadableStream;
+global.TransformStream = TransformStream;
+global.WritableStream = WritableStream;
+const { Headers, Request, Response } = require('next/dist/compiled/@edge-runtime/primitives/fetch');
+global.Headers = Headers;
+global.Request = Request;
+global.Response = Response;
 
 import { prisma } from '@pizca/database';
+
+export const testVariantId = `c${'v'.repeat(24)}`;
+export const testCartItemId = `c${'i'.repeat(24)}`;
 
 // Helper to reset all mocks
 export function resetMocks() {
@@ -147,10 +166,10 @@ export const mockCart = {
   expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   items: [
     {
-      id: 'item_test_1',
+      id: testCartItemId,
       cartId: 'cart_test_123',
       productId: 'prod_test_1',
-      variantId: 'var_test_1',
+      variantId: testVariantId,
       quantity: 2,
       price: 25.50,
       product: {
@@ -170,7 +189,7 @@ export const mockCart = {
         variants: [],
       },
       variant: {
-        id: 'var_test_1',
+        id: testVariantId,
         sku: 'AJI-AMA-001',
         name: 'Ají Amarillo 200g',
         price: 25.50,
@@ -208,7 +227,7 @@ export const mockProducts = [
     media: [{ url: '/images/aji.jpg', alt: 'Ají', isPrimary: true }],
     variants: [
       {
-        id: 'var_test_1',
+        id: testVariantId,
         sku: 'AJI-AMA-001',
         name: 'Ají Amarillo 200g',
         price: 25.50,

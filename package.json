@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=20 <23"
+    "node": ">=24.22.1 <25"
   },
   "scripts": {
     "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:admin\"",

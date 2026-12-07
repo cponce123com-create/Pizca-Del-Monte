@@ -18,10 +18,10 @@ const promotionFields = z.object({
   perCustomerLimit: z.string().trim().regex(/^\d{1,9}$/).optional().nullable(),
   startDate: z.string().datetime(),
   endDate: z.string().datetime().optional().nullable(),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
-  priority: z.string().trim().regex(/^\d{1,3}$/).transform(Number).default('0'),
-  appliesToAll: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
-  requiresCoupon: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
+  priority: z.string().trim().regex(/^\d{1,3}$/).default('0').transform(Number),
+  appliesToAll: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
+  requiresCoupon: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
   couponCode: z.string().trim().max(40).optional().nullable(),
 });
 

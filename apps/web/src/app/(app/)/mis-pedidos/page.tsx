@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { format } from 'date-fns';
@@ -123,7 +123,7 @@ export default function MisPedidosPage() {
   const [dateFrom, setDateFrom] = useState<string>('');
   const [dateTo, setDateTo] = useState<string>('');
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -158,11 +158,11 @@ export default function MisPedidosPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [pagination.page, pagination.limit, statusFilter, dateFrom, dateTo]);
 
   useEffect(() => {
     fetchOrders();
-  }, [pagination.page, statusFilter, dateFrom, dateTo]);
+  }, [fetchOrders]);
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '-';
@@ -473,9 +473,7 @@ function OrderCard({
             <div>
               <div className="flex items-center gap-3">
                 <span className="text-xl font-bold text-gray-900">{order.orderNumber}</span>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
-                  {getStatusLabel(order.status)}
-                </span>
+                <OrderStatusBadge status={order.status} />
               </div>
               <p className="text-sm text-gray-500 mt-1">
                 Realizado el {formatDate(order.createdAt)}

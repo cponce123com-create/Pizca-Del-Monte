@@ -9,12 +9,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   await requireAdmin();
   const { q, error, saved } = await searchParams;
   const query = typeof q === 'string' ? q.trim().slice(0, 120) : '';
-  const products = await prisma.product.findMany({ where: query ? { OR: [{ name: { contains: query, mode: 'insensitive' } }, { sku: { contains: query, mode: 'insensitive' } }] } : undefined, take: 100, orderBy: { name: 'asc' }, select: { id: true, name: true, sku: true, status: true, basePrice: true } });
+  const [products, categories] = await Promise.all([
+    prisma.product.findMany({ where: query ? { OR: [{ name: { contains: query, mode: 'insensitive' } }, { sku: { contains: query, mode: 'insensitive' } }] } : undefined, take: 100, orderBy: { name: 'asc' }, select: { id: true, name: true, sku: true, status: true, basePrice: true } }),
+    prisma.category.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true } }),
+  ]);
   return <section><h1 className="text-3xl font-bold">Productos</h1>
     {saved === '1' && <p role="status" className="mt-2">Producto guardado.</p>}
     <details className="my-5" open={Boolean(error)}>
       <summary className="mb-3 cursor-pointer font-semibold">Nuevo producto</summary>
-      <ProductForm error={error} />
+      <ProductForm error={error} categories={categories} />
     </details>
     <form className="flex flex-wrap gap-3">
       <input aria-label="Buscar por nombre o SKU" name="q" className="rounded border p-2" placeholder="Nombre o SKU" defaultValue={query} />

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
-import { MercadoPagoConfig, Payment } from 'mercadopago';
-import { headers } from 'next/headers';
+import MercadoPagoConfig, { Payment } from 'mercadopago';
+import { areSalesEnabled } from '@/lib/sales-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,18 +23,18 @@ export const dynamic = 'force-dynamic';
 
 // Mapeo de estados de Mercado Pago a estados internos
 const MERCADO_PAGO_STATUS_MAP: Record<string, { orderStatus: string; paymentStatus: string }> = {
-  approved: { orderStatus: 'PAYMENT_CONFIRMED', paymentStatus: 'COMPLETED' },
+  approved: { orderStatus: 'PAYMENT_CONFIRMED', paymentStatus: 'APPROVED' },
   pending: { orderStatus: 'PENDING_PAYMENT', paymentStatus: 'PENDING' },
   in_process: { orderStatus: 'PENDING_PAYMENT', paymentStatus: 'PENDING' },
-  rejected: { orderStatus: 'PAYMENT_FAILED', paymentStatus: 'FAILED' },
+  rejected: { orderStatus: 'ON_HOLD', paymentStatus: 'REJECTED' },
   cancelled: { orderStatus: 'CANCELLED', paymentStatus: 'CANCELLED' },
   refunded: { orderStatus: 'REFUNDED', paymentStatus: 'REFUNDED' },
-  charged_back: { orderStatus: 'DISPUTED', paymentStatus: 'CHARGED_BACK' },
+  charged_back: { orderStatus: 'DISPUTED', paymentStatus: 'CHARGEBACK' },
 };
 
 async function verifyWebhookSignature(request: NextRequest, body: string): Promise<boolean> {
-  const signature = headers().get('x-signature');
-  const requestId = headers().get('x-request-id');
+  const signature = request.headers.get('x-signature');
+  const requestId = request.headers.get('x-request-id');
   const webhookSecret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
 
   if (!webhookSecret || !signature || !requestId) {
@@ -62,6 +62,7 @@ async function verifyWebhookSignature(request: NextRequest, body: string): Promi
   const crypto = await import('node:crypto');
   const expectedHash = crypto.createHmac('sha256', webhookSecret).update(manifest).digest('hex');
 
+  if (hash.length !== expectedHash.length) return false;
   return crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(expectedHash));
 }
 
@@ -85,9 +86,13 @@ async function handlePaymentNotification(paymentId: string) {
   const order = await prisma.order.findUnique({
     where: { orderNumber },
     include: {
-      payment: true,
-      shipment: true,
-      items: true,
+      payments: true,
+      items: {
+        include: {
+          product: { select: { trackInventory: true } },
+          variant: { select: { trackInventory: true } },
+        },
+      },
     },
   });
 
@@ -97,6 +102,7 @@ async function handlePaymentNotification(paymentId: string) {
   }
 
   const mpStatus = mpPayment.status;
+  if (!mpStatus) return { success: false, error: 'Payment status missing' };
   const statusMap = MERCADO_PAGO_STATUS_MAP[mpStatus];
 
   if (!statusMap) {
@@ -105,17 +111,22 @@ async function handlePaymentNotification(paymentId: string) {
   }
 
   const { orderStatus, paymentStatus } = statusMap;
+  const orderPayment = order.payments.find(candidate => candidate.paymentMethod === 'MERCADO_PAGO');
+  if (!orderPayment) return { success: false, error: 'Mercado Pago payment not found' };
+  if (orderPayment.status === 'APPROVED' && orderPayment.providerPaymentId === mpPayment.id?.toString()) {
+    return { success: true, message: 'Payment already processed' };
+  }
 
   // Actualizar en transacción
   await prisma.$transaction(async (tx) => {
     // 1. Actualizar pago
     await tx.payment.update({
-      where: { orderId: order.id },
+      where: { id: orderPayment.id },
       data: {
         status: paymentStatus as any,
         providerPaymentId: mpPayment.id?.toString(),
-        providerData: mpPayment as any,
-        paidAt: mpStatus === 'approved' ? new Date(mpPayment.date_approved || new Date()) : null,
+        paymentDetails: mpPayment as any,
+        confirmedAt: mpStatus === 'approved' ? new Date(mpPayment.date_approved || new Date()) : null,
         failureReason: mpStatus === 'rejected' ? mpPayment.status_detail : null,
       },
     });
@@ -125,8 +136,8 @@ async function handlePaymentNotification(paymentId: string) {
       where: { id: order.id },
       data: {
         status: orderStatus as any,
-        paidAmount: mpStatus === 'approved' ? order.total : '0',
-        balanceDue: mpStatus === 'approved' ? '0' : order.total,
+        paidAmount: mpStatus === 'approved' ? order.total : 0,
+        balanceDue: mpStatus === 'approved' ? 0 : order.total,
       },
     });
 
@@ -146,40 +157,23 @@ async function handlePaymentNotification(paymentId: string) {
     // 4. Si pago aprobado, actualizar envío y descontar inventario
     if (mpStatus === 'approved') {
       // Actualizar envío a READY_FOR_PICKUP o PROCESSING
-      if (order.shipment) {
-        await tx.shipment.update({
-          where: { id: order.shipment.id },
-          data: { status: 'PROCESSING' },
-        });
-      }
+      // El pedido pasa a preparación; los envíos siguen PENDING hasta generar etiqueta.
 
       // Descontar inventario de variantes
       for (const item of order.items) {
-        if (item.variantId) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: {
-              inventory: {
-                update: {
-                  availableQty: { decrement: item.quantity },
-                  reservedQty: { decrement: item.quantity },
-                },
-              },
-            },
+        if (item.variantId && item.variant?.trackInventory) {
+          const changed = await tx.inventoryItem.updateMany({
+            where: { variantId: item.variantId, availableQty: { gte: item.quantity } },
+            data: { quantity: { decrement: item.quantity }, availableQty: { decrement: item.quantity } },
           });
-        } else if (item.productId) {
+          if (changed.count !== 1) throw new Error(`Stock insuficiente para variante ${item.variantId}`);
+        } else if (!item.variantId && item.product.trackInventory) {
           // Producto sin variante
-          await tx.product.update({
-            where: { id: item.productId },
-            data: {
-              inventory: {
-                update: {
-                  availableQty: { decrement: item.quantity },
-                  reservedQty: { decrement: item.quantity },
-                },
-              },
-            },
+          const changed = await tx.inventoryItem.updateMany({
+            where: { productId: item.productId, availableQty: { gte: item.quantity } },
+            data: { quantity: { decrement: item.quantity }, availableQty: { decrement: item.quantity } },
           });
+          if (changed.count !== 1) throw new Error(`Stock insuficiente para producto ${item.productId}`);
         }
       }
 
@@ -199,6 +193,9 @@ async function handlePaymentNotification(paymentId: string) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!areSalesEnabled()) {
+    return NextResponse.json({ error: 'Las compras todavía no están habilitadas.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   try {
     const body = await request.text();
 

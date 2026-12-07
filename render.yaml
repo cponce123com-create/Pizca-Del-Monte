@@ -12,6 +12,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 24.22.1
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
       # Database
@@ -19,6 +21,11 @@ services:
         fromDatabase:
           name: pizca-db
           property: connectionString
+      # Keep the public catalog in demo mode until real products and checkout are reviewed.
+      - key: DEMO_MODE
+        value: "true"
+      - key: STORE_SALES_ENABLED
+        value: "false"
       # Auth
       - key: NEXTAUTH_SECRET
         generateValue: true
@@ -71,6 +78,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 24.22.1
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
       # Database (same as web)
@@ -78,16 +87,18 @@ services:
         fromDatabase:
           name: pizca-db
           property: connectionString
+      # The admin demo can run alongside the database without touching production records.
+      - key: ADMIN_DEMO_MODE
+        value: "true"
+      - key: ADMIN_DEMO_SECRET
+        generateValue: true
       # Auth (separate from web)
       - key: NEXTAUTH_SECRET
         generateValue: true
+      - key: ADMIN_AUTH_SECRET
+        generateValue: true
       - key: NEXTAUTH_URL
         value: https://pizca-admin.onrender.com
-      # Admin credentials (set these in Render dashboard)
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
       # NubeFact
       - key: NUBEFACT_API_URL
         value: https://api.nubefact.com/api/v1

@@ -1,4 +1,5 @@
 const { initialDemo, saveRecord } = require('../src/lib/demo/store');
+const { isAdminDemo } = require('../src/lib/demo/mode');
 const { code39Image } = require('../src/lib/demo/barcode');
 
 const now = new Date('2026-11-25T12:00:00Z');
@@ -30,4 +31,16 @@ test('protege la cuenta demo y valida los códigos de barras', () => {
   expect(() => save(store, 'users', store.users[0])).toThrow(/protegido/);
   expect(code39Image('DEMO-001')).toMatch(/^data:image\/svg\+xml,/);
   expect(() => code39Image('<svg>')).toThrow(/SKU/);
+});
+
+test('permite forzar el panel demo aunque exista una base de datos configurada', () => {
+  const oldDatabaseUrl = process.env.DATABASE_URL;
+  const oldDemoMode = process.env.ADMIN_DEMO_MODE;
+  process.env.DATABASE_URL = 'postgresql://example';
+  process.env.ADMIN_DEMO_MODE = 'true';
+  expect(isAdminDemo()).toBe(true);
+  if (oldDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+  else process.env.DATABASE_URL = oldDatabaseUrl;
+  if (oldDemoMode === undefined) delete process.env.ADMIN_DEMO_MODE;
+  else process.env.ADMIN_DEMO_MODE = oldDemoMode;
 });

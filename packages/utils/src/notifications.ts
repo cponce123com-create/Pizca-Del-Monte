@@ -2,26 +2,11 @@
 // Supports Email (SMTP/Resend), SMS (Twilio/Provider), WhatsApp, Push, In-App
 
 import { prisma } from '@pizca/database';
+import type { NotificationChannel as PrismaNotificationChannel, NotificationType as PrismaNotificationType } from '@prisma/client';
 import { Decimal } from 'decimal.js';
 
-export type NotificationChannel = 'EMAIL' | 'SMS' | 'WHATSAPP' | 'PUSH' | 'IN_APP';
-export type NotificationType =
-  | 'ORDER_CONFIRMED'
-  | 'ORDER_SHIPPED'
-  | 'ORDER_DELIVERED'
-  | 'PAYMENT_RECEIVED'
-  | 'PAYMENT_FAILED'
-  | 'REFUND_PROCESSED'
-  | 'LOW_STOCK'
-  | 'BACK_IN_STOCK'
-  | 'PRICE_DROP'
-  | 'NEW_RECIPE'
-  | 'PROMOTION'
-  | 'NEWSLETTER'
-  | 'SUPPORT_TICKET'
-  | 'REVIEW_REQUEST'
-  | 'INVOICE_READY'
-  | 'ORDER_CANCELLED';
+export type NotificationChannel = PrismaNotificationChannel;
+export type NotificationType = PrismaNotificationType;
 
 export interface NotificationTemplate {
   subject: string;
@@ -119,11 +104,19 @@ export class NotificationService {
 
   async sendNotification(payload: NotificationPayload): Promise<boolean> {
     try {
+      const userId = payload.userId ?? (payload.customerId
+        ? (await prisma.customer.findUnique({ where: { id: payload.customerId }, select: { userId: true } }))?.userId ?? undefined
+        : undefined);
+      if (!userId) {
+        console.warn('Notification skipped: a linked user account is required by the notification schema.');
+        return false;
+      }
+
       // Crear registro en BD
       const notification = await prisma.notification.create({
         data: {
-          userId: payload.userId,
-          customerId: payload.customerId,
+          userId,
+          ...(payload.customerId ? { customerId: payload.customerId } : {}),
           type: payload.type,
           channel: payload.channel,
           title: payload.title,
@@ -156,11 +149,7 @@ export class NotificationService {
       // Actualizar estado
       await prisma.notification.update({
         where: { id: notification.id },
-        data: {
-          status: result ? 'SENT' : 'FAILED',
-          sentAt: result ? new Date() : null,
-          error: result ? null : 'Error enviando notificación',
-        },
+        data: { deliveredAt: result ? new Date() : null },
       });
 
       return result;

@@ -11,12 +11,15 @@ export default async function EditProductPage({ params, searchParams }: {
   await requireAdmin();
   const { id } = await params;
   const { error } = await searchParams;
-  const product = await prisma.product.findUnique({ where: { id } });
+  const [product, categories] = await Promise.all([
+    prisma.product.findUnique({ where: { id }, include: { categories: { include: { category: true } }, media: { where: { isPrimary: true }, take: 1 } } }),
+    prisma.category.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true } }),
+  ]);
   if (!product) notFound();
 
   return <section className="grid gap-5">
     <Link href="/admin/productos" className="underline">Volver a productos</Link>
     <h1 className="text-3xl font-bold">Editar producto</h1>
-    <ProductForm product={product} error={error} />
+    <ProductForm product={{ ...product, categoryId: product.categories[0]?.categoryId, imageUrl: product.media[0]?.url }} categories={categories} error={error} />
   </section>;
 }

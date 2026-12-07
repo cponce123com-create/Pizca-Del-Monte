@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, Search, ChevronDown, ChevronUp, Trash2, Edit, ToggleLeft, ToggleRight, Calculator } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -25,19 +26,19 @@ type TaxConfig = {
   sunatCode: string | null;
 };
 
-export default function ImpuestosPage({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; status?: string; type?: string }> }) {
+export default function ImpuestosPage() {
   const [taxConfigs, setTaxConfigs] = useState<TaxConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'type', direction: 'asc' });
 
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const search = params.search || '';
-  const status = params.status || '';
-  const type = params.type || '';
+  const urlParams = useSearchParams();
+  const page = Number(urlParams.get('page')) || 1;
+  const search = urlParams.get('search') || '';
+  const status = urlParams.get('status') || '';
+  const type = urlParams.get('type') || '';
 
-  const fetchTaxConfigs = async () => {
+  const fetchTaxConfigs = useCallback(async () => {
     setLoading(true);
     try {
       const searchParams = new URLSearchParams();
@@ -60,7 +61,7 @@ export default function ImpuestosPage({ searchParams }: { searchParams: Promise<
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, status, type, sortConfig]);
 
   const handleSort = (key: string) => {
     setSortConfig(prev => ({
@@ -89,6 +90,8 @@ export default function ImpuestosPage({ searchParams }: { searchParams: Promise<
     const num = parseFloat(rate);
     return `${num.toFixed(2)}%`;
   };
+
+  useEffect(() => { void fetchTaxConfigs(); }, [fetchTaxConfigs]);
 
   return (
     <div className="space-y-6">
@@ -186,16 +189,16 @@ export default function ImpuestosPage({ searchParams }: { searchParams: Promise<
           <TableHeader>
             <TableRow>
               <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>
-                <div className="flex items-center gap-2">Nombre <getSortIcon key="name" /></div>
+                <div className="flex items-center gap-2">Nombre {getSortIcon("name")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('type')}>
-                <div className="flex items-center gap-2">Tipo <getSortIcon key="type" /></div>
+                <div className="flex items-center gap-2">Tipo {getSortIcon("type")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('rate')}>
-                <div className="flex items-center gap-2">Tasa <getSortIcon key="rate" /></div>
+                <div className="flex items-center gap-2">Tasa {getSortIcon("rate")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('startDate')}>
-                <div className="flex items-center gap-2">Vigencia <getSortIcon key="startDate" /></div>
+                <div className="flex items-center gap-2">Vigencia {getSortIcon("startDate")}</div>
               </TableHead>
               <TableHead>Ámbito</TableHead>
               <TableHead>Exenciones</TableHead>

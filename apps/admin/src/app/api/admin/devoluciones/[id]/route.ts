@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { z } from 'zod';
 
 const updateSchema = z.object({
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'RECEIVED', 'REFUNDED', 'PARTIAL_REFUND']),
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'RECEIVED', 'REFUND_PENDING', 'REFUNDED', 'PARTIAL_REFUND']),
   note: z.string().trim().max(1000).optional(),
   refundAmount: z.number().positive().optional(),
 });
@@ -132,7 +132,10 @@ export async function PATCH(
 
     const ret = await prisma.return.findUnique({
       where: { id },
-      include: { order: { include: { payments: true } } },
+      include: {
+        order: { include: { payments: true } },
+        items: true,
+      },
     });
 
     if (!ret) {
@@ -148,8 +151,7 @@ export async function PATCH(
       APPROVED: ['PENDING'],
       REJECTED: ['PENDING', 'APPROVED'],
       RECEIVED: ['APPROVED'],
-      REFUNDED: ['RECEIVED', 'APPROVED'],
-      PARTIAL_REFUND: ['RECEIVED', 'APPROVED'],
+      REFUND_PENDING: ['RECEIVED', 'APPROVED'],
     };
 
     if (validTransitions[status] && !validTransitions[status].includes(ret.status)) {
@@ -165,8 +167,9 @@ export async function PATCH(
 
     // Timestamps según estado
     if (status === 'APPROVED' && !ret.processedAt) updateData.processedAt = new Date();
-    if (status === 'REFUNDED' && !ret.resolvedAt) updateData.resolvedAt = new Date();
-    if (status === 'PARTIAL_REFUND' && !ret.resolvedAt) updateData.resolvedAt = new Date();
+    if ((status === 'REFUNDED' || status === 'PARTIAL_REFUND') && ret.status !== status) {
+      return NextResponse.json({ error: 'El reembolso real no está integrado. Registra la devolución como pendiente de reembolso.' }, { status: 409 });
+    }
     if (refundAmount !== undefined) updateData.refundAmount = refundAmount;
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -257,8 +260,8 @@ export async function PATCH(
         }
       }
 
-      // Si se reembolsa, procesar el reembolso
-      if (status === 'REFUNDED' || status === 'PARTIAL_REFUND') {
+      // Registrar la solicitud en cola; la transferencia real debe confirmarse con el proveedor.
+      if (status === 'REFUND_PENDING') {
         const amountToRefund = refundAmount ?? Number(ret.refundAmount);
 
         // Buscar pago aprobado del pedido original
@@ -266,25 +269,14 @@ export async function PATCH(
         if (approvedPayment) {
           // TODO: Integrar con gateway de pagos para procesar reembolso real
           // Por ahora solo registramos el reembolso
-          await tx.payment.create({
+          await tx.refund.create({
             data: {
               orderId: ret.orderId,
+              paymentId: approvedPayment.id,
               amount: amountToRefund,
-              status: 'REFUNDED',
-              provider: approvedPayment.provider,
-              providerPaymentId: `REFUND-${ret.returnNumber}`,
-              paymentMethod: 'REFUND',
-              paidAt: new Date(),
-            },
-          });
-
-          // Actualizar montos del pedido
-          await tx.order.update({
-            where: { id: ret.orderId },
-            data: {
-              paidAmount: { decrement: amountToRefund },
-              balanceDue: { increment: amountToRefund },
-              refundedAmount: { increment: amountToRefund },
+              reason: ret.reason,
+              status: 'PENDING',
+              notes: `Solicitud registrada desde devolución ${ret.returnNumber}. Pendiente de procesar y confirmar con el proveedor de pago.`,
             },
           });
         }
@@ -296,7 +288,7 @@ export async function PATCH(
     return NextResponse.json({
       success: true,
       return: { id: updated.id, returnNumber: updated.returnNumber, status: updated.status },
-      message: 'Estado actualizado correctamente',
+      message: status === 'REFUND_PENDING' ? 'Solicitud de reembolso registrada como pendiente; aún no se ha transferido dinero.' : 'Estado actualizado correctamente',
     });
   } catch (error) {
     console.error('Error updating return:', error);

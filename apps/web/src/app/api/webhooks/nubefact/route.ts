@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
+import { Prisma } from '@prisma/client';
 import crypto from 'crypto';
 
 // NubeFact Webhook Handler for SUNAT Document Status Updates
@@ -29,9 +30,13 @@ interface NubeFactWebhookPayload {
 export async function POST(request: NextRequest) {
   try {
     const webhookSecret = process.env.NUBEFACT_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      console.error('NubeFact webhook blocked: NUBEFACT_WEBHOOK_SECRET is not configured');
+      return NextResponse.json({ error: 'Webhook no configurado' }, { status: 503 });
+    }
 
     // Verificar firma HMAC si está configurado
-    if (webhookSecret) {
+    {
       const signature = request.headers.get('x-nubefact-signature') || request.headers.get('x-signature');
       if (!signature) {
         console.warn('NubeFact webhook: Missing signature header');
@@ -45,6 +50,9 @@ export async function POST(request: NextRequest) {
         .digest('hex');
 
       // Comparar de forma segura
+      if (!/^[a-f0-9]{64}$/i.test(signature)) {
+        return NextResponse.json({ error: 'Firma inválida' }, { status: 401 });
+      }
       const providedBuffer = Buffer.from(signature, 'hex');
       const expectedBuffer = Buffer.from(expectedSignature, 'hex');
 
@@ -55,11 +63,6 @@ export async function POST(request: NextRequest) {
       }
 
       const payload = JSON.parse(body) as NubeFactWebhookPayload;
-      await processNubeFactWebhook(payload);
-    } else {
-      // Sin secret configurado, procesar pero advertir
-      console.warn('NubeFact webhook: No webhook secret configured, processing without verification');
-      const payload = await request.json() as NubeFactWebhookPayload;
       await processNubeFactWebhook(payload);
     }
 
@@ -128,7 +131,9 @@ async function processNubeFactWebhook(payload: NubeFactWebhookPayload) {
         sunatId: comprobante.hash_cpe,
         signedAt: newSunatStatus === 'ACEPTADO' ? new Date() : document.signedAt,
         voidedAt: newSunatStatus === 'ANULADO' ? new Date() : document.voidedAt,
-        voidReason: newSunatStatus === 'ANULADO' ? comprobante.sunat_response.descripcion : document.voidReason,
+        voidReason: newSunatStatus === 'ANULADO'
+          ? comprobante.sunat_response.nota || comprobante.sunat_response.descripcion
+          : document.voidReason,
         metadata: {
           ...(document.metadata as any),
           lastWebhookEvent: evento,
@@ -165,7 +170,7 @@ async function processNubeFactWebhook(payload: NubeFactWebhookPayload) {
           sunatStatus: newSunatStatus,
           sunatResponse: comprobante.sunat_response,
         },
-        metadata: { webhookPayload: payload },
+        metadata: { webhookPayload: JSON.parse(JSON.stringify(payload)) as Prisma.InputJsonValue },
       },
     });
   });

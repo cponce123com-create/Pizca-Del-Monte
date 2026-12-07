@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth/config';
+import { auth } from '@/lib/auth/config';
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ orderNumber: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
 
     if (!session?.user) {
       return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
@@ -20,7 +19,7 @@ export async function GET(
       where: { orderNumber },
       include: {
         user: { select: { id: true, name: true, email: true } },
-        Customer: { select: { id: true, firstName: true, lastName: true, documentNumber: true, phone: true } },
+        Customer: { select: { id: true, firstName: true, lastName: true, documentType: true, documentNumber: true, phone: true } },
         shippingAddressRel: {
           select: {
             firstName: true,
@@ -42,21 +41,18 @@ export async function GET(
             district: true,
             province: true,
             department: true,
-            documentType: true,
-            documentNumber: true,
           },
         },
         items: {
           select: {
             id: true,
             name: true,
-            slug: true,
             quantity: true,
             unitPrice: true,
             total: true,
             variantName: true,
-            imageUrl: true,
             productId: true,
+            product: { select: { slug: true, media: { where: { isPrimary: true }, take: 1, select: { url: true } } } },
           },
         },
         documents: {
@@ -67,9 +63,9 @@ export async function GET(
             number: true,
             sunatStatus: true,
             pdfUrl: true,
-            xmlUrl: true,
-            cdrUrl: true,
             createdAt: true,
+            xmlContent: true,
+            cdrContent: true,
           },
         },
         shipments: {
@@ -78,7 +74,7 @@ export async function GET(
             status: true,
             trackingNumber: true,
             carrier: { select: { name: true, code: true } },
-            shippingAddress: true,
+            address: { select: { addressLine1: true, district: true, province: true, department: true } },
             createdAt: true,
             shippedAt: true,
             deliveredAt: true,
@@ -93,7 +89,8 @@ export async function GET(
             providerPaymentId: true,
             paymentMethod: true,
             createdAt: true,
-            paidAt: true,
+            confirmedAt: true,
+            processedAt: true,
           },
         },
       },
@@ -141,15 +138,35 @@ export async function GET(
         user: order.user,
         Customer: order.Customer,
         shippingAddressRel: order.shippingAddressRel,
-        billingAddressRel: order.billingAddressRel,
+        billingAddressRel: order.billingAddressRel ? {
+          ...order.billingAddressRel,
+          documentType: order.Customer?.documentType ?? null,
+          documentNumber: order.Customer?.documentNumber ?? null,
+        } : null,
         items: order.items.map(i => ({
           ...i,
+          slug: i.product.slug,
+          imageUrl: i.product.media[0]?.url ?? null,
           unitPrice: Number(i.unitPrice),
           total: Number(i.total),
         })),
-        documents: order.documents,
-        shipments: order.shipments,
-        payments: order.payments.map(p => ({ ...p, amount: Number(p.amount) })),
+        documents: order.documents.map(document => ({
+          id: document.id,
+          type: document.type,
+          series: document.series,
+          number: document.number,
+          sunatStatus: document.sunatStatus ?? 'PENDIENTE',
+          pdfUrl: document.pdfUrl,
+          xmlUrl: document.xmlContent ? `/api/documents/${document.id}?format=xml` : null,
+          cdrUrl: null,
+          createdAt: document.createdAt,
+        })),
+        shipments: order.shipments.map(shipment => ({ ...shipment, shippingAddress: shipment.address })),
+        payments: order.payments.map(payment => ({
+          ...payment,
+          amount: Number(payment.amount),
+          paidAt: payment.confirmedAt ?? payment.processedAt,
+        })),
       },
     });
   } catch (error) {

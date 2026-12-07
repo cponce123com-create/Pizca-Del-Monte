@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import Link from 'next/link';
-import { formatPEN } from '@/lib/format';
+import { formatPEN } from '@/lib/currency';
 
 interface Return {
+  selected?: boolean;
   id: string;
   returnNumber: string;
   orderId: string;
@@ -57,6 +58,7 @@ const STATUS_LABELS: Record<string, string> = {
   REJECTED: 'Rechazada',
   RECEIVED: 'Recibida en almacén',
   REFUNDED: 'Reembolsada',
+  REFUND_PENDING: 'Reembolso pendiente',
   PARTIAL_REFUND: 'Reembolso parcial',
 };
 
@@ -66,6 +68,7 @@ const STATUS_COLORS: Record<string, string> = {
   REJECTED: 'bg-red-100 text-red-800',
   RECEIVED: 'bg-indigo-100 text-indigo-800',
   REFUNDED: 'bg-green-100 text-green-800',
+  REFUND_PENDING: 'bg-amber-100 text-amber-800',
   PARTIAL_REFUND: 'bg-orange-100 text-orange-800',
 };
 
@@ -107,7 +110,7 @@ export default function DevolucionesPage() {
   const [selectedReturn, setSelectedReturn] = useState<Return | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  const fetchReturns = async () => {
+  const fetchReturns = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -135,7 +138,7 @@ export default function DevolucionesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [pagination.page, pagination.limit, filters.search, filters.status, filters.type, filters.dateFrom, filters.dateTo]);
 
   const fetchReturnDetail = async (returnId: string) => {
     setDetailLoading(true);
@@ -153,7 +156,7 @@ export default function DevolucionesPage() {
 
   useEffect(() => {
     fetchReturns();
-  }, [pagination.page, filters.search, filters.status, filters.type, filters.dateFrom, filters.dateTo]);
+  }, [fetchReturns]);
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '-';
@@ -251,7 +254,7 @@ export default function DevolucionesPage() {
               <StatCard title="Total" value={pagination.total} icon="📦" color="bg-blue-500" />
               <StatCard title="Pendientes" value={returns.filter(r => r.status === 'PENDING').length} icon="⏳" color="bg-amber-500" />
               <StatCard title="Aprobadas" value={returns.filter(r => r.status === 'APPROVED').length} icon="✅" color="bg-blue-500" />
-              <StatCard title="Reembolsadas" value={returns.filter(r => r.status === 'REFUNDED').length} icon="💰" color="bg-green-500" />
+              <StatCard title="Reembolsos pendientes" value={returns.filter(r => r.status === 'REFUND_PENDING').length} icon="💰" color="bg-amber-500" />
               <StatCard title="Monto Total" value={formatPEN(returns.reduce((sum, r) => sum + r.refundAmount, 0))} icon="💵" color="bg-emerald-500" />
             </div>
 
@@ -281,6 +284,7 @@ export default function DevolucionesPage() {
                     <option value="APPROVED">Aprobada</option>
                     <option value="REJECTED">Rechazada</option>
                     <option value="RECEIVED">Recibida</option>
+                    <option value="REFUND_PENDING">Reembolso pendiente</option>
                     <option value="REFUNDED">Reembolsada</option>
                     <option value="PARTIAL_REFUND">Reembolso parcial</option>
                   </select>
@@ -622,16 +626,17 @@ export default function DevolucionesPage() {
 
                     {selectedReturn.status === 'RECEIVED' && (
                       <button
-                        onClick={() => handleStatusChange(selectedReturn.id, 'REFUNDED', 'Reembolso procesado')}
+                        onClick={() => handleStatusChange(selectedReturn.id, 'REFUND_PENDING', 'Solicitud de reembolso pendiente de procesar con el medio de pago original')}
                         className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium"
                       >
-                        Procesar reembolso
+                        Registrar reembolso pendiente
                       </button>
                     )}
 
                     {['REJECTED', 'REFUNDED'].includes(selectedReturn.status) && (
                       <span className="px-4 py-2 text-gray-500 text-sm self-center">Proceso completado</span>
                     )}
+                    {selectedReturn.status === 'REFUND_PENDING' && <span className="px-4 py-2 text-amber-700 text-sm self-center">Pendiente de confirmación del medio de pago</span>}
                   </div>
                 </div>
               )}
