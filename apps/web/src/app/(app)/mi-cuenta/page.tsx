@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { auth, signOut } from '@/lib/auth/config';
+import { auth } from '@/lib/auth/config';
+import { SignOutButton } from './SignOutButton';
 import { isDemoMode } from '@/lib/demo-mode';
 
 export const metadata = { title: 'Mi cuenta', robots: { index: false, follow: false } };
@@ -19,14 +20,7 @@ export default async function AccountPage() {
         {!demo && <Link className="underline" href="/mis-devoluciones">Mis devoluciones</Link>}
         <Link className="underline" href="/favoritos">Mis favoritos</Link>
       </div>
-      {session?.user && (
-        <form className="mt-8" action={async () => {
-          'use server';
-          await signOut({ redirectTo: '/' });
-        }}>
-          <button type="submit" className="rounded-lg border px-4 py-2">Cerrar sesión</button>
-        </form>
-      )}
+      {session?.user && <SignOutButton />}
     </section>
   );
 }
