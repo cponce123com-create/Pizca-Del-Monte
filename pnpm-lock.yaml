@@ -161,13 +161,13 @@ importers:
         version: 15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0)
       next-auth:
         specifier: 5.0.0-beta.32
-        version: 5.0.0-beta.32(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(nodemailer@8.0.5)(react@18.3.0)
+        version: 5.0.0-beta.32(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(nodemailer@10.0.6)(react@18.3.0)
       next-cloudinary:
         specifier: 6.6.0
         version: 6.6.0(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(react@18.3.0)
       nodemailer:
-        specifier: 8.0.5
-        version: 8.0.5
+        specifier: 10.0.6
+        version: 10.0.6
       pdfkit:
         specifier: 0.15.0
         version: 0.15.0
@@ -285,7 +285,7 @@ importers:
     dependencies:
       '@auth/prisma-adapter':
         specifier: ^2.4.0
-        version: 2.11.3(@prisma/client@5.22.0(prisma@5.22.0))(nodemailer@8.0.5)
+        version: 2.11.3(@prisma/client@5.22.0(prisma@5.22.0))(nodemailer@10.0.6)
       '@hookform/resolvers':
         specifier: 3.3.4
         version: 3.3.4(react-hook-form@7.51.0(react@18.3.0))
@@ -429,7 +429,7 @@ importers:
         version: 15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0)
       next-auth:
         specifier: 5.0.0-beta.32
-        version: 5.0.0-beta.32(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(nodemailer@8.0.5)(react@18.3.0)
+        version: 5.0.0-beta.32(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(nodemailer@10.0.6)(react@18.3.0)
       next-cloudinary:
         specifier: 6.6.0
         version: 6.6.0(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(react@18.3.0)
@@ -440,8 +440,8 @@ importers:
         specifier: 0.3.0
         version: 0.3.0(react-dom@18.3.0(react@18.3.0))(react@18.3.0)
       nodemailer:
-        specifier: 8.0.5
-        version: 8.0.5
+        specifier: 10.0.6
+        version: 10.0.6
       pdfkit:
         specifier: 0.15.0
         version: 0.15.0
@@ -595,6 +595,9 @@ importers:
       '@types/node':
         specifier: ^20.14.0
         version: 20.14.0
+      eslint:
+        specifier: 8.57.0
+        version: 8.57.0
       prisma:
         specifier: ^5.17.0
         version: 5.22.0
@@ -729,8 +732,8 @@ importers:
         specifier: 10.4.3
         version: 10.4.3
       nodemailer:
-        specifier: 8.0.5
-        version: 8.0.5
+        specifier: 10.0.6
+        version: 10.0.6
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -4293,9 +4296,9 @@ packages:
     resolution: {integrity: sha512-PfvofsGQ+MiOQIPkX9fU8ELUWmy5zL74CdQaph/ismKszfFkfwXaw0cGiwbwym2hT9k5+mdyl8O5WQ1MD8EHmA==}
     engines: {node: '>=18'}
 
-  nodemailer@8.0.5:
-    resolution: {integrity: sha512-0PF8Yb1yZuQfQbq+5/pZJrtF6WQcjTd5/S4JOHs9PGFxuTqoB/icwuB44pOdURHJbRKX1PPoJZtY7R4VUoCC8w==}
-    engines: {node: '>=6.0.0'}
+  nodemailer@10.0.6:
+    resolution: {integrity: sha512-2u7OHvEQVVGvPo9Yhw/eN3xMO2Gnj2U2fGDP0BDpnRwJR//65AfGRQDiJqxix28gFRBvMqi2USA13x6RrfWuGg==}
+    engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
@@ -5393,7 +5396,7 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@auth/core@0.41.3(nodemailer@8.0.5)':
+  '@auth/core@0.41.3(nodemailer@10.0.6)':
     dependencies:
       '@panva/hkdf': 1.2.1
       jose: 6.2.18
@@ -5401,11 +5404,11 @@ snapshots:
       preact: 10.24.3
       preact-render-to-string: 6.5.11(preact@10.24.3)
     optionalDependencies:
-      nodemailer: 8.0.5
+      nodemailer: 10.0.6
 
-  '@auth/prisma-adapter@2.11.3(@prisma/client@5.22.0(prisma@5.22.0))(nodemailer@8.0.5)':
+  '@auth/prisma-adapter@2.11.3(@prisma/client@5.22.0(prisma@5.22.0))(nodemailer@10.0.6)':
     dependencies:
-      '@auth/core': 0.41.3(nodemailer@8.0.5)
+      '@auth/core': 0.41.3(nodemailer@10.0.6)
       '@prisma/client': 5.22.0(prisma@5.22.0)
     transitivePeerDependencies:
       - '@simplewebauthn/browser'
@@ -9390,13 +9393,13 @@ snapshots:
     dependencies:
       content-type: 2.1.0
 
-  next-auth@5.0.0-beta.32(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(nodemailer@8.0.5)(react@18.3.0):
+  next-auth@5.0.0-beta.32(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(nodemailer@10.0.6)(react@18.3.0):
     dependencies:
-      '@auth/core': 0.41.3(nodemailer@8.0.5)
+      '@auth/core': 0.41.3(nodemailer@10.0.6)
       next: 15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0)
       react: 18.3.0
     optionalDependencies:
-      nodemailer: 8.0.5
+      nodemailer: 10.0.6
 
   next-cloudinary@6.6.0(next@15.5.29(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@20.14.0)(react-dom@18.3.0(react@18.3.0))(react@18.3.0))(react@18.3.0):
     dependencies:
@@ -9460,7 +9463,7 @@ snapshots:
 
   node-releases@2.0.65: {}
 
-  nodemailer@8.0.5: {}
+  nodemailer@10.0.6: {}
 
   normalize-path@3.0.0: {}
 
