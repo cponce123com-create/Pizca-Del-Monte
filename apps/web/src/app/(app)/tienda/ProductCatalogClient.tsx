@@ -486,8 +486,11 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         </CardContent>
       </Link>
-      <CardFooter className="px-5 pb-5 pt-0">
-        <Button className="w-full" disabled={!product.inStock} onClick={handleAddToCart}
+      <CardFooter className="flex flex-col gap-2 px-5 pb-5 pt-0 sm:flex-row">
+        <Button asChild variant="outline" className="w-full sm:flex-1">
+          <Link href={'/producto/' + product.slug}>Ver ficha completa</Link>
+        </Button>
+        <Button className="w-full sm:flex-1" disabled={!product.inStock} onClick={handleAddToCart}
           aria-label={product.isDemo ? 'Agregar ' + product.name + ' al carrito de prueba' : 'Elegir presentación de ' + product.name}>
           <ShoppingBag className="mr-2 h-4 w-4" />
           {!product.inStock ? 'Agotado' : product.isDemo ? 'Agregar al carrito' : 'Elegir presentación'}

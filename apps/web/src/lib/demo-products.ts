@@ -35,6 +35,72 @@ type DemoItem = {
   tag?: string;
 };
 
+const packContents: Record<string, { included: string[]; occasion: string; preparation: string }> = {
+  'pack-parrilla-peruana': {
+    included: ['Ají panca molido · 80 g', 'Mezcla para parrilla · 120 g', 'Sal ahumada · 180 g', 'Chimichurri peruano · 100 g', 'Salsa de rocoto · 220 g'],
+    occasion: 'Para una parrillada de fin de semana, verduras a la brasa o una comida compartida en familia.',
+    preparation: 'Sazona la proteína con ají panca y mezcla para parrilla; reserva la sal para ajustar al final y sirve chimichurri y rocoto aparte.'
+  },
+  'pack-sabores-del-peru': {
+    included: ['Ají amarillo molido · 80 g', 'Sal rosada de Maras · 350 g', 'Miel de cacao · 250 g', 'Mezcla de hierbas andinas · 60 g'],
+    occasion: 'Una primera exploración de sabores peruanos para una despensa curiosa o un regalo sencillo.',
+    preparation: 'Prueba el ají en un aderezo, la sal al terminar papas o verduras, las hierbas en una infusión y la miel con queso o yogur.'
+  },
+  'pack-sales-de-maras': {
+    included: ['Flor de sal de Maras · 150 g', 'Sal rosada de Maras · 350 g', 'Sal ahumada · 180 g', 'Sal con hierbas · 200 g'],
+    occasion: 'Para quien disfruta comparar texturas y terminar los platos con una pizca distinta.',
+    preparation: 'Usa la sal de grano fino durante la cocción y reserva las escamas, hierbas y notas ahumadas para el toque final.'
+  },
+  'pack-cocina-criolla': {
+    included: ['Ají amarillo molido · 80 g', 'Ají panca molido · 80 g', 'Comino molido · 60 g', 'Pasta de ajo · 220 g', 'Aderezo de huacatay · 220 g'],
+    occasion: 'Una base práctica para guisos, aderezos, papas y preparaciones criollas de todos los días.',
+    preparation: 'Sofríe ajo con una pizca de comino; incorpora el ají que pida tu receta y ajusta el huacatay al final para conservar su aroma.'
+  },
+  'pack-despensa-de-origen': {
+    included: ['Aceite de oliva extra virgen · 500 ml', 'Aceite de sacha inchi · 250 ml', 'Sal rosada de Maras · 350 g', 'Pimienta de Moyobamba · 60 g'],
+    occasion: 'Para completar una despensa con productos de inspiración andina y amazónica.',
+    preparation: 'Termina ensaladas con aceite y sal; muele la pimienta al momento. Revisa el uso recomendado de cada aceite en su envase.'
+  },
+  'pack-aceites-y-vinagres': {
+    included: ['Aceite de oliva extra virgen · 500 ml', 'Aceite con ajo · 250 ml', 'Aceite con romero · 250 ml', 'Vinagre de manzana · 500 ml'],
+    occasion: 'Para armar vinagretas, acompañar panes y dar un toque aromático a vegetales y pastas.',
+    preparation: 'Combina tres partes de aceite con una de vinagre como punto de partida; prueba y ajusta a tu gusto antes de servir.'
+  },
+  'pack-picante-peruano': {
+    included: ['Ají charapita · 50 g', 'Rocoto molido · 80 g', 'Salsa de ají amarillo · 220 g', 'Pasta de rocoto · 220 g'],
+    occasion: 'Para quienes quieren explorar diferentes intensidades de picor en salsas y acompañamientos.',
+    preparation: 'Empieza con una cantidad pequeña, prueba antes de agregar más y sirve las salsas aparte para que cada persona se sirva.'
+  },
+  'pack-regalo-gourmet': {
+    included: ['Flor de sal de Maras · 150 g', 'Aceite con romero · 250 ml', 'Ají amarillo molido · 80 g', 'Molinillo de especias · 1 unidad', 'Tabla de maridaje · 1 unidad'],
+    occasion: 'Una propuesta de regalo para una persona que disfruta cocinar y poner una mesa bonita.',
+    preparation: 'La presentación de caja y tarjeta es una idea visual de esta demo; el empaque final y su contenido deben confirmarse antes de vender.'
+  },
+  'pack-cocina-de-todos-los-dias': {
+    included: ['Comino molido · 60 g', 'Orégano peruano · 35 g', 'Ají amarillo molido · 80 g', 'Sal con hierbas · 200 g', 'Aceite con ajo · 250 ml'],
+    occasion: 'Una selección para tener a mano en la cocina de la semana y resolver aderezos sencillos.',
+    preparation: 'Combina comino y ají en guisos; reserva el orégano para el final y usa el aceite con ajo en vegetales o panes.'
+  },
+  'pack-coleccion-pizca-del-monte': {
+    included: ['Ají amarillo molido · 80 g', 'Ají panca molido · 80 g', 'Ají charapita · 50 g', 'Flor de sal de Maras · 150 g', 'Sal con hierbas · 200 g', 'Aceite de oliva extra virgen · 500 ml', 'Mezcla para parrilla · 120 g', 'Mezcla de hierbas andinas · 60 g'],
+    occasion: 'Una caja de exploración amplia para conocer varias familias del catálogo en una sola experiencia.',
+    preparation: 'Elige un producto para cada plato: ají para el aderezo, sal para terminar, aceite para la mesa y mezcla para parrilla o verduras.'
+  },
+};
+
+const productEditorial: Record<string, { profile: string; pairings: string[]; tip: string }> = {
+  'aji-amarillo-molido': { profile: 'Frutal, cálido y de picor moderado; aporta el tono dorado tan reconocible de muchos aderezos peruanos.', pairings: ['Aderezo de cebolla y ajo', 'Papa sancochada y salsas cremosas', 'Guisos de pollo o verduras'], tip: 'Hidrátalo unos minutos en agua tibia o incorpóralo al aderezo con un poco de aceite para despertar su aroma.' },
+  'aji-panca-molido': { profile: 'Dulce, profundo y ligeramente ahumado, con un picor amable que acompaña sin tapar el resto del plato.', pairings: ['Anticuchos y marinados', 'Frejoles y guisos', 'Verduras asadas'], tip: 'Mézclalo con ajo, comino y un elemento ácido para preparar un adobo sencillo.' },
+  'aji-charapita': { profile: 'Pequeño ají amazónico de picor intenso y aroma frutal; se recomienda dosificarlo con cuidado.', pairings: ['Salsas de mesa', 'Ceviches y pescados', 'Encurtidos y vinagretas'], tip: 'Comienza con una mínima cantidad y prueba la preparación antes de añadir más.' },
+  'rocoto-molido': { profile: 'Picor vivo y notas frutales que dan carácter a salsas, rellenos y acompañamientos.', pairings: ['Salsa de rocoto', 'Papas y choclo', 'Guisos de carne o vegetales'], tip: 'Agrégalo poco a poco; el picor percibido cambia según la cantidad y los demás ingredientes.' },
+  'curcuma-molida': { profile: 'Terrosa, cálida y de color dorado intenso; úsala como parte de una mezcla y no como sustituto del sabor del ají.', pairings: ['Arroz y menestras', 'Sopas y caldos', 'Leche o infusiones especiadas'], tip: 'Una pequeña pizca suele bastar para colorear y perfumar una preparación.' },
+  'sal-de-maras-flor-de-sal': { profile: 'Cristales delicados para aportar textura y un acabado salino marcado al servir.', pairings: ['Tomates y palta', 'Papas al horno', 'Chocolate y frutas'], tip: 'Resérvala para el final: así se aprecia mejor la textura de los cristales.' },
+  'sal-rosada-de-maras': { profile: 'Sal de grano medio con color natural variable; aporta el punto de sal y una textura agradable.', pairings: ['Cocción diaria', 'Verduras y tubérculos', 'Carnes y pescados'], tip: 'Ajusta la cantidad probando el plato; el color no significa que debas usar menos o más sal.' },
+  'sal-ahumada': { profile: 'Perfil ahumado pensado para sumar una nota tostada y profunda en pequeñas cantidades.', pairings: ['Papas doradas', 'Vegetales a la parrilla', 'Salsas y menestras'], tip: 'Añádela al final o durante el emplatado para que su aroma no se pierda.' },
+  'aceite-de-sacha-inchi': { profile: 'Aceite de perfil vegetal y delicado, pensado en esta demo para vinagretas y preparaciones frías.', pairings: ['Ensaladas y bowls', 'Verduras cocidas', 'Salsas frías'], tip: 'Sigue la etiqueta del producto real para conocer su uso con calor y su conservación después de abrir.' },
+  'mezcla-para-parrilla': { profile: 'Mezcla sabrosa de inspiración criolla con ají, pimienta, comino y hierbas.', pairings: ['Carnes y anticuchos', 'Hongos o verduras', 'Papas a la parrilla'], tip: 'Combínala con aceite y deja reposar el marinado; añade sal por separado si la mezcla no la contiene.' },
+};
+
 const items: DemoItem[] = [
   { name: 'Ají Amarillo Molido', slug: 'aji-amarillo-molido', price: 18, categoryIndex: 0, description: 'Ají amarillo peruano molido para aderezos, guisos y marinados con color y aroma casero.', size: '80 g', imageIndex: 0, tag: 'Favorito' },
   { name: 'Ají Panca Molido', slug: 'aji-panca-molido', price: 16, categoryIndex: 0, description: 'Ají panca de sabor profundo y ligeramente ahumado para cocina criolla y parrillas.', size: '80 g', imageIndex: 3 },
@@ -109,17 +175,72 @@ const demoCompareAtPrices: Record<string, number> = {
 
 export const demoProducts = items.map((item, i) => {
   const category = categories[item.categoryIndex];
-  const image = imageUrls[item.imageIndex % imageUrls.length];
-  const media = [{ id: `demo-media-${i + 1}`, url: image, alt: `${item.name} — Pizca del Monte` }];
+  const imageIndexes = [item.imageIndex, item.imageIndex + 3, item.imageIndex + 7];
+  const media = imageIndexes.map((imageIndex, imagePosition) => ({
+    id: `demo-media-${i + 1}-${imagePosition + 1}`,
+    url: imageUrls[imageIndex % imageUrls.length],
+    alt: `${item.name} — imagen referencial ${imagePosition + 1}`,
+    type: 'IMAGE',
+    sortOrder: imagePosition,
+  }));
   const compareAtPrice = demoCompareAtPrices[item.slug] ?? null;
   const discountPercent = compareAtPrice ? Math.round((compareAtPrice - item.price) / compareAtPrice * 100) : 0;
+  const editorial = productEditorial[item.slug];
+  const pack = packContents[item.slug];
+  const profile = editorial?.profile ?? (pack
+    ? `Selección de ${pack.included.length} productos complementarios para descubrir sabores peruanos con una propuesta lista para compartir.`
+    : item.categoryIndex === 0
+      ? `Aroma cálido y carácter propio de ${item.name.toLocaleLowerCase('es')}; su intensidad puede variar entre lotes y se disfruta mejor ajustando la cantidad al gusto.`
+      : item.categoryIndex === 1
+        ? `Textura y sabor salino para sazonar con atención. La molienda y el tamaño del cristal influyen en cómo se percibe al cocinar y al terminar el plato.`
+        : item.categoryIndex === 2
+          ? `Perfil aromático pensado para acompañar ingredientes sin cubrirlos. En aceites infusionados, el sabor se suma como un acento para la receta.`
+          : item.categoryIndex === 3
+            ? `Una preparación de inspiración peruana que ayuda a resolver aderezos, salsas y acompañamientos con sabor casero.`
+            : `Accesorio pensado para hacer más práctica y agradable la preparación o el servicio en la cocina.`);
+  const pairings = editorial?.pairings ?? (pack
+    ? ['Cocina de casa y comidas compartidas', 'Recetas peruanas cotidianas', 'Una despensa para regalar o descubrir']
+    : item.categoryIndex === 0
+      ? ['Aderezos, guisos y marinados', 'Papas, menestras o verduras', 'Salsas y recetas caseras']
+      : item.categoryIndex === 1
+        ? ['Papas, choclo y verduras', 'Carnes, pescados o huevos', 'Un toque final antes de servir']
+        : item.categoryIndex === 2
+          ? ['Ensaladas y vinagretas', 'Panes, pastas y vegetales', 'Marinados o platos para compartir']
+          : item.categoryIndex === 3
+            ? ['Arroces, guisos y aderezos', 'Papas y piqueos', 'Una mesa criolla para compartir']
+            : ['Preparación y organización de la despensa', 'Servicio de salsas y sales', 'Uso y cuidado según el material real']);
+  const origin = pack
+    ? 'Selección de inspiración peruana; cada ingrediente representa una región o una tradición culinaria distinta.'
+    : item.categoryIndex === 1
+      ? 'Inspiración: salineras de Maras, Cusco. La procedencia del lote de venta deberá confirmarse en la etiqueta real.'
+      : item.slug.includes('charapita') || item.slug.includes('sacha-inchi') || item.slug.includes('amazonica')
+        ? 'Inspiración: sabores de la Amazonía peruana. El origen exacto y el proveedor deben confirmarse para cada lote real.'
+        : item.categoryIndex === 5
+          ? 'Accesorio de muestra. El material, lugar de fabricación y acabado deben verificarse con el proveedor real.'
+          : 'Inspiración en ingredientes y cocina peruana. La procedencia del producto de venta deberá confirmarse con su proveedor.';
+  const description = pack
+    ? `${item.description}\n\nEste pack reúne productos pensados para que puedas combinar sabores sin tener que elegir cada pieza por separado. ${pack.occasion} ${pack.preparation}\n\nContenido referencial: ${pack.included.join('; ')}. Presentación demo de ${item.size}; revisa cada ficha para conocer el uso sugerido. El precio, el contenido, las imágenes y el ahorro son ilustrativos y deben confirmarse antes de una venta real.`
+    : `${item.description}\n\nEn la cocina, ${item.name.toLocaleLowerCase('es')} puede acompañar preparaciones sencillas y recetas para compartir. ${editorial?.tip ?? `Prueba primero una pequeña cantidad en ${pairings[0].toLocaleLowerCase('es')} y ajusta al gusto; así podrás conocer su intensidad junto con los demás ingredientes.`}\n\nPresentación de muestra: ${item.size}. ${profile} Imagen, origen, composición y precio son referenciales: consulta la etiqueta y los datos de proveedor antes de publicar una ficha comercial.`;
   return {
     id: `demo-${i + 1}`,
     sku: `DEMO-${String(i + 1).padStart(3, '0')}`,
     name: item.name,
     slug: item.slug,
-    shortDescription: `${item.description} Presentación demo de ${item.size}.`,
-    description: `${item.description} Presentación demo de ${item.size}. Precio e imagen referenciales para explorar la tienda.`,
+    shortDescription: `${item.description} Presentación de muestra: ${item.size}.`,
+    description,
+    demoDetails: {
+      origin,
+      profile,
+      pairings,
+      tip: editorial?.tip ?? (pack ? pack.preparation : 'Ajusta la cantidad poco a poco y prueba la preparación antes de servir.'),
+      ingredients: pack ? pack.included : [item.name, 'Composición final por confirmar en la etiqueta del producto real'],
+      storage: item.categoryIndex === 5
+        ? 'Limpia y guarda el utensilio siguiendo las indicaciones del fabricante una vez confirmado su material.'
+        : item.categoryIndex === 3
+          ? 'Para salsas y pastas, seguir la etiqueta del envase real; después de abrir, refrigerar solo si la etiqueta así lo indica.'
+          : 'Conservar bien cerrado en un lugar fresco y seco, lejos de la luz directa y de fuentes de calor. Sigue la etiqueta del envase real.',
+      occasion: pack?.occasion ?? null,
+    },
     type: 'SIMPLE',
     basePrice: item.price,
     compareAtPrice,

@@ -41,14 +41,17 @@ export function DemoMerchandiseGrid({ collection }: { collection: 'offers' | 'pa
             </Link>
             <div className="flex flex-1 flex-col p-5">
               <p className="text-xs uppercase tracking-wide text-muted-foreground">{product.categories[0]?.name}</p>
-              <Link href={`/producto/${product.slug}`} className="mt-1 font-semibold hover:text-primary">{product.name}</Link>
-              <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-muted-foreground">{product.shortDescription}</p>
+              <Link href={`/producto/${product.slug}`} className="mt-1 font-semibold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{product.name}</Link>
+              <p className="mt-2 line-clamp-4 flex-1 text-sm leading-6 text-muted-foreground">{product.shortDescription}</p>
               <div className="mt-4 flex flex-wrap items-baseline gap-2">
                 <span className="font-heading text-lg font-semibold">{product.formattedPrice}</span>
                 {product.formattedCompareAtPrice && <span className="text-sm text-muted-foreground line-through">{product.formattedCompareAtPrice}</span>}
                 <span className="text-xs text-muted-foreground">referencial</span>
               </div>
-              <Button className="mt-4 w-full" onClick={() => addToCart(product.name, product.slug)}>
+              <Button asChild variant="outline" className="mt-4 w-full">
+                <Link href={`/producto/${product.slug}`}>Ver ficha completa</Link>
+              </Button>
+              <Button className="mt-2 w-full" onClick={() => addToCart(product.name, product.slug)}>
                 <ShoppingBag className="mr-2 h-4 w-4" />Agregar al carrito demo
               </Button>
             </div>

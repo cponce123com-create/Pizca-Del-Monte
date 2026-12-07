@@ -60,8 +60,8 @@ export function DemoProductImage({ name, src, alt, category, className, loading 
           }}
         />
       )}
-      {imageSrc === fallback && !fallbackFailed && (
-        <span className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[10px] font-medium text-white">Imagen referencial</span>
+      {!fallbackFailed && (
+        <span className="absolute bottom-2 left-2 rounded-full bg-stone-950/70 px-2.5 py-1 text-[10px] font-medium tracking-wide text-white">Imagen referencial</span>
       )}
     </div>
   );
