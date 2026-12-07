@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
 import MercadoPagoConfig, { Payment } from 'mercadopago';
-import { areSalesEnabled } from '@/lib/sales-mode';
+import { isOnlinePaymentCheckoutEnabled } from '@/lib/sales-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -193,7 +193,7 @@ async function handlePaymentNotification(paymentId: string) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!areSalesEnabled()) {
+  if (!isOnlinePaymentCheckoutEnabled()) {
     return NextResponse.json({ error: 'Las compras todavía no están habilitadas.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
   try {

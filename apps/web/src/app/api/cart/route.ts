@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth/config';
 import { prisma } from '@pizca/database';
 import { z } from 'zod';
 import { formatPEN } from '@/lib/format';
+import { CART_COOKIE, cartCookieOptions } from '@/lib/cart-session';
 
 const addItemSchema = z.object({
   variantId: z.string().cuid('ID de variante inválido'),
@@ -167,7 +168,7 @@ export async function GET(request: NextRequest) {
   try {
     const session = await auth();
     const userId = session?.user?.id || null;
-    const sessionCartId = request.headers.get('x-cart-id');
+    const sessionCartId = request.headers.get('x-cart-id') ?? request.cookies?.get(CART_COOKIE)?.value ?? null;
 
     const cart = await getOrCreateCart(userId, sessionCartId);
     const response = formatCartResponse(cart);
@@ -191,7 +192,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await auth();
     const userId = session?.user?.id || null;
-    const sessionCartId = request.headers.get('x-cart-id');
+    const sessionCartId = request.headers.get('x-cart-id') ?? request.cookies?.get(CART_COOKIE)?.value ?? null;
 
     const body = await request.json();
     const parsed = addItemSchema.safeParse(body);
@@ -266,10 +267,12 @@ export async function POST(request: NextRequest) {
     if (!updatedCart) throw new Error('No se pudo cargar el carrito');
 
     const response = formatCartResponse(updatedCart);
-    return NextResponse.json(response, {
+    const result = NextResponse.json(response, {
       headers: { 'x-cart-id': cart.id },
       status: 201,
     });
+    if (!userId) result.cookies.set(CART_COOKIE, cart.id, cartCookieOptions());
+    return result;
   } catch (error) {
     console.error('Error adding to cart:', error);
     return NextResponse.json(
@@ -284,7 +287,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const session = await auth();
     const userId = session?.user?.id || null;
-    const sessionCartId = request.headers.get('x-cart-id');
+    const sessionCartId = request.headers.get('x-cart-id') ?? request.cookies?.get(CART_COOKIE)?.value ?? null;
 
     const body = await request.json();
     const parsed = updateItemSchema.safeParse(body);
@@ -350,7 +353,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const session = await auth();
     const userId = session?.user?.id || null;
-    const sessionCartId = request.headers.get('x-cart-id');
+    const sessionCartId = request.headers.get('x-cart-id') ?? request.cookies?.get(CART_COOKIE)?.value ?? null;
 
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {

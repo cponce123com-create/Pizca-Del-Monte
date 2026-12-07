@@ -48,7 +48,9 @@ interface CartResponse {
   expiresAt: string | null;
 }
 
-export function CartClient() {
+import { WhatsAppCheckout } from './WhatsAppCheckout';
+
+export function CartClient({ whatsappNumber }: { whatsappNumber: string | null }) {
   const router = useRouter();
   const { toast } = useToast();
   const [cart, setCart] = useState<CartResponse | null>(null);
@@ -231,6 +233,13 @@ export function CartClient() {
             <CartSummary
               formattedSubtotal={cart.formattedSubtotal}
               itemCount={cart.itemCount}
+              checkout={whatsappNumber && updatingItems.size === 0 ? (
+                <WhatsAppCheckout
+                  key={JSON.stringify([cart.id, cart.items.map(({ id, quantity, unitPrice }) => [id, quantity, unitPrice])])}
+                  number={whatsappNumber}
+                  cartId={cart.id}
+                />
+              ) : null}
             />
           </div>
         </div>
@@ -395,7 +404,7 @@ function CartItemCard({
   );
 }
 
-function CartSummary({ formattedSubtotal, itemCount }: { formattedSubtotal: string; itemCount: number }) {
+function CartSummary({ formattedSubtotal, itemCount, checkout }: { formattedSubtotal: string; itemCount: number; checkout: React.ReactNode }) {
   return (
     <div className="sticky top-24">
       <Card>
@@ -408,10 +417,8 @@ function CartSummary({ formattedSubtotal, itemCount }: { formattedSubtotal: stri
             <span className="font-medium">{formattedSubtotal}</span>
           </div>
           <Separator />
-          <p className="text-body-sm text-muted-foreground">
-            Estamos preparando las compras en línea. El pago y las tarifas de envío aún no están disponibles.
-          </p>
-          <Button className="w-full" size="lg" asChild>
+          {checkout ?? <p className="text-body-sm text-muted-foreground">Los pedidos por WhatsApp estarán disponibles cuando la tienda esté configurada.</p>}
+          <Button className="w-full" variant="outline" asChild>
             <Link href="/tienda">Seguir explorando</Link>
           </Button>
         </CardContent>

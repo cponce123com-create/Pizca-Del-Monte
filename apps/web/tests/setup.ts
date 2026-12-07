@@ -9,6 +9,7 @@ process.env.UPSTASH_REDIS_REST_URL = 'http://localhost:8079';
 process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
 process.env.DEMO_MODE = 'false';
 process.env.STORE_SALES_ENABLED = 'true';
+process.env.STORE_ONLINE_PAYMENT_ENABLED = 'true';
 process.env.MERCADOPAGO_ACCESS_TOKEN = 'TEST-123456';
 process.env.MERCADOPAGO_PUBLIC_KEY = 'TEST-PUB-123456';
 process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
@@ -33,6 +34,7 @@ jest.mock('@pizca/database', () => ({
   prisma: {
     cart: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
       delete: jest.fn(),
     },

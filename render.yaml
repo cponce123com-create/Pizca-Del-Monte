@@ -26,6 +26,10 @@ services:
         value: "true"
       - key: STORE_SALES_ENABLED
         value: "false"
+      - key: STORE_WHATSAPP_NUMBER
+        value: "51998130656"
+      - key: STORE_ONLINE_PAYMENT_ENABLED
+        value: "false"
       # Auth
       - key: NEXTAUTH_SECRET
         generateValue: true
