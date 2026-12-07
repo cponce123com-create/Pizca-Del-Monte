@@ -526,15 +526,15 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
               <div className="border-t pt-4 space-y-3">
                 <div className="flex items-center gap-3 text-body-sm text-muted-foreground">
                   <Truck className="h-5 w-5 text-primary" />
-                  <span>Cobertura y tarifas de envío por confirmar</span>
+                  <span>Consulta la guía de <Link href="/envios-y-cobertura" className="underline underline-offset-4">envíos y cobertura demo</Link>.</span>
                 </div>
                 <div className="flex items-center gap-3 text-body-sm text-muted-foreground">
                   <RotateCcw className="h-5 w-5 text-primary" />
-                  <span>Condiciones de cambios y devoluciones por confirmar</span>
+                  <span>Revisa el <Link href="/cambios-y-devoluciones" className="underline underline-offset-4">proceso de atención de muestra</Link>.</span>
                 </div>
                 <div className="flex items-center gap-3 text-body-sm text-muted-foreground">
                   <MapPin className="h-5 w-5 text-primary" />
-                  <span>Plazos de entrega por confirmar</span>
+                  <span>Los plazos reales se mostrarían según la dirección antes del pago.</span>
                 </div>
               </div>
             </div>
@@ -548,7 +548,7 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
               <TabsTrigger value="descripcion">Descripción</TabsTrigger>
               <TabsTrigger value="ingredientes">Ingredientes</TabsTrigger>
               <TabsTrigger value="uso">Modo de uso</TabsTrigger>
-              <TabsTrigger value="resenas">Reseñas ({product.reviewCount})</TabsTrigger>
+              <TabsTrigger value="resenas">{product.isDemo ? 'Opiniones demo' : `Reseñas (${product.reviewCount})`}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="descripcion" className="space-y-4">
@@ -563,18 +563,49 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
 
             <TabsContent value="ingredientes" className="space-y-4">
               <div className="prose prose-slate max-w-none">
-                <p className="text-muted-foreground">Información de ingredientes y valores nutricionales próximamente.</p>
+                {product.isDemo ? (
+                  <div className="space-y-3 leading-7 text-muted-foreground">
+                    <p><strong className="text-foreground">Ficha de demostración:</strong> la composición exacta de este artículo no está declarada en el catálogo de muestra.</p>
+                    <p>Antes de consumir un producto real, revisa su envase para confirmar ingredientes, alérgenos, lote, fecha de vencimiento y valores nutricionales. Esta página no sustituye su etiqueta ni debe usarse para tomar decisiones sobre alergias o necesidades médicas.</p>
+                    <p>Nombre, tamaño e imagen se muestran para probar la experiencia de compra; pueden cambiar cuando se carguen los datos verificados del producto.</p>
+                  </div>
+                ) : <p className="text-muted-foreground">La información de composición y etiquetado se mostrará cuando haya sido confirmada para esta presentación.</p>}
               </div>
             </TabsContent>
 
             <TabsContent value="uso" className="space-y-4">
-              <div className="prose prose-slate max-w-none">
-                <p className="text-muted-foreground">Instrucciones de uso y conservación próximamente.</p>
+              <div className="prose prose-slate max-w-none space-y-3 leading-7 text-muted-foreground">
+                {product.isDemo ? (
+                  <>
+                    <p><strong className="text-foreground">Ideas para usarlo:</strong> {product.categories.some(category => category.slug === 'packs-gourmet')
+                      ? 'abre el detalle de cada producto incluido y combina el pack según la ocasión: cocina diaria, parrilla o regalo.'
+                      : product.categories.some(category => category.slug === 'especias' || category.slug === 'mezclas-salsas')
+                        ? 'empieza con una cantidad pequeña, pruébalo en un aderezo o una preparación caliente y ajusta el sabor gradualmente.'
+                        : product.categories.some(category => category.slug === 'sales-gourmet')
+                          ? 'úsala en pequeñas pizcas para terminar el plato y ajustar el punto de sal al gusto.'
+                          : product.categories.some(category => category.slug === 'aceites-vinagres')
+                            ? 'pruébalo en una vinagreta, sobre vegetales o como toque final; revisa el envase antes de calentarlo.'
+                            : 'sigue las instrucciones de uso y limpieza del fabricante para el material y acabado del utensilio.'}</p>
+                    <p><strong className="text-foreground">Conservación general:</strong> mantén alimentos bien cerrados, en un lugar fresco y seco, lejos de la luz directa y de fuentes de calor. Sigue siempre las indicaciones particulares del envase.</p>
+                    <p>Estos consejos son generales y referenciales. La ficha demo no confirma materiales, composición, vida útil ni métodos de conservación de un producto real.</p>
+                  </>
+                ) : <p>Revisa las indicaciones específicas del envase o del fabricante para usar y conservar esta presentación.</p>}
               </div>
             </TabsContent>
 
             <TabsContent value="resenas" className="space-y-4">
-              {product.reviews.length === 0 ? (
+              {product.reviews.length === 0 && product.isDemo ? (
+                <div className="space-y-5 rounded-2xl border bg-card p-6">
+                  <div><h3 className="font-heading text-xl font-semibold">Así se verán las opiniones</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Los siguientes textos son ejemplos ficticios para mostrar esta sección. No son reseñas de compradores ni valoraciones del producto real.</p></div>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    {[
+                      { title: 'Buen detalle para la despensa', text: 'La ficha me ayuda a entender para qué preparaciones podría usarlo. Revisaría el envase para confirmar la presentación real.' },
+                      { title: 'Una idea para probar', text: 'Me gusta que tenga sugerencias de uso y una receta relacionada. La combinación final depende de mi gusto.' },
+                      { title: 'Quiero conocer más opciones', text: 'La tienda reúne productos y packs en un solo lugar; compararía ingredientes y tamaños antes de elegir.' },
+                    ].map(review => <article key={review.title} className="rounded-xl bg-muted/50 p-4"><p className="text-sm font-semibold">{review.title}</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{review.text}</p><p className="mt-3 text-xs font-medium uppercase tracking-wide text-primary">Opinión ficticia de demostración</p></article>)}
+                  </div>
+                </div>
+              ) : product.reviews.length === 0 ? (
                 <div className="text-center py-12">
                   <Star className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
                   <h3 className="text-heading-md font-heading font-medium mb-2">Sin reseñas aún</h3>

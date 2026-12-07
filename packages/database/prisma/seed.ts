@@ -1917,6 +1917,115 @@ async function main() {
         { stepNumber: 4, title: 'Servir', description: 'Escurre exceso de jugo (deja solo lo necesario). Añade cebolla escurrida, culantro picado. Mezcla una vez. Sirve en plato frío con camote, choclo, cancha y lechuga.', duration: 2 },
       ],
     },
+    {
+      slug: 'aji-de-gallina-casero',
+      title: 'Ají de Gallina Casero',
+      subtitle: 'Una salsa cremosa de ají amarillo para compartir',
+      description: 'Pollo deshilachado en salsa de ají amarillo, pan, leche y pecanas, acompañado de papa y arroz.',
+      story: 'Receta de muestra inspirada en uno de los clásicos más queridos de la mesa peruana.',
+      difficulty: 'MEDIO', prepTime: 20, cookTime: 35, totalTime: 55, servings: 4, baseServings: 4,
+      cuisineType: 'Peruana', mealType: ['ALMUERZO', 'CENA'], occasion: ['DÍA A DÍA', 'FIESTAS PATRIAS'],
+      tags: ['ají amarillo', 'pollo', 'criolla', 'demo'], nutritionInfo: null,
+      tips: ['Añade el ají poco a poco para ajustar el picor.', 'Agrega caldo gradualmente hasta lograr una salsa cremosa.'],
+      warnings: ['Contiene lácteos y frutos secos; verifica los ingredientes de cada producto usado.'],
+      isPublished: true, publishedAt: new Date(), authorId: superAdmin.id,
+      ingredients: [
+        { name: 'Pechuga de pollo', quantity: new Decimal('2'), unit: 'unidad', productId: null, originalQuantity: new Decimal('2'), originalUnit: 'unidad' },
+        { name: 'Pasta de ají amarillo', quantity: new Decimal('2'), unit: 'cda', productId: ajiamarillo.id, originalQuantity: new Decimal('2'), originalUnit: 'cda' },
+        { name: 'Pan', quantity: new Decimal('3'), unit: 'rebanada', productId: null, originalQuantity: new Decimal('3'), originalUnit: 'rebanada' },
+        { name: 'Leche evaporada', quantity: new Decimal('180'), unit: 'ml', productId: null, originalQuantity: new Decimal('180'), originalUnit: 'ml' },
+        { name: 'Pecanas', quantity: new Decimal('40'), unit: 'g', productId: null, originalQuantity: new Decimal('40'), originalUnit: 'g' },
+        { name: 'Queso parmesano', quantity: new Decimal('40'), unit: 'g', productId: null, originalQuantity: new Decimal('40'), originalUnit: 'g' },
+        { name: 'Papa amarilla', quantity: new Decimal('4'), unit: 'unidad', productId: null, originalQuantity: new Decimal('4'), originalUnit: 'unidad' },
+        { name: 'Sal de Maras', quantity: new Decimal('1'), unit: 'pizca', productId: salmar.id, originalQuantity: new Decimal('1'), originalUnit: 'pizca' },
+      ],
+      products: [{ productId: ajiamarillo.id, quantity: 1, isRequired: true }, { productId: salmar.id, quantity: 1, isRequired: false }],
+      steps: [
+        { stepNumber: 1, title: 'Cocinar el pollo', description: 'Hierve el pollo hasta que esté completamente cocido. Reserva parte del caldo y deshilacha la carne.', duration: 20, tips: [] },
+        { stepNumber: 2, title: 'Preparar la crema', description: 'Remoja el pan con la leche y licúa con las pecanas. Sofríe la cebolla, añade el ají amarillo y cocina unos minutos.', duration: 8, tips: [] },
+        { stepNumber: 3, title: 'Unir la salsa', description: 'Incorpora la crema de pan, agrega caldo poco a poco y suma el pollo. Cocina a fuego bajo hasta que quede cremoso; termina con queso y ajusta sal.', duration: 10, tips: [] },
+        { stepNumber: 4, title: 'Servir', description: 'Sirve sobre las papas cocidas y acompaña con arroz, huevo cocido y aceitunas.', duration: 5, tips: [] },
+      ],
+    },
+    {
+      slug: 'pollo-al-horno-hierbas-andinas',
+      title: 'Pollo al Horno con Hierbas Andinas',
+      subtitle: 'Marinada aromática para una comida familiar',
+      description: 'Pollo al horno con aceite, ajo, hierbas y papas doradas.',
+      story: 'Una preparación de muestra para explorar las mezclas de hierbas y sales de la despensa.',
+      difficulty: 'FÁCIL', prepTime: 20, cookTime: 55, totalTime: 75, servings: 4, baseServings: 4,
+      cuisineType: 'Peruana', mealType: ['ALMUERZO', 'CENA'], occasion: ['DÍA A DÍA', 'REUNIÓN FAMILIAR'],
+      tags: ['pollo', 'hierbas', 'horno', 'demo'], nutritionInfo: null,
+      tips: ['Deja marinar en frío y cubierto.', 'El tiempo depende del tamaño de las presas y de cada horno.'],
+      warnings: ['Cocina completamente el pollo y evita la contaminación cruzada con alimentos listos para servir.'],
+      isPublished: true, publishedAt: new Date(), authorId: superAdmin.id,
+      ingredients: [
+        { name: 'Presas de pollo', quantity: new Decimal('4'), unit: 'unidad', productId: null, originalQuantity: new Decimal('4'), originalUnit: 'unidad' },
+        { name: 'Mezcla de hierbas', quantity: new Decimal('2'), unit: 'cda', productId: null, originalQuantity: new Decimal('2'), originalUnit: 'cda' },
+        { name: 'Aceite de oliva', quantity: new Decimal('2'), unit: 'cda', productId: aceite.id, originalQuantity: new Decimal('2'), originalUnit: 'cda' },
+        { name: 'Pasta de ají panca', quantity: new Decimal('1'), unit: 'cda', productId: ajipanca.id, originalQuantity: new Decimal('1'), originalUnit: 'cda' },
+        { name: 'Papas', quantity: new Decimal('4'), unit: 'unidad', productId: null, originalQuantity: new Decimal('4'), originalUnit: 'unidad' },
+        { name: 'Sal de Maras', quantity: new Decimal('1'), unit: 'cdta', productId: salmar.id, originalQuantity: new Decimal('1'), originalUnit: 'cdta' },
+      ],
+      products: [{ productId: aceite.id, quantity: 1, isRequired: true }, { productId: ajipanca.id, quantity: 1, isRequired: false }, { productId: salmar.id, quantity: 1, isRequired: false }],
+      steps: [
+        { stepNumber: 1, title: 'Hacer la marinada', description: 'Mezcla aceite, hierbas, ají panca y sal. Unta el pollo y déjalo refrigerado mientras preparas los demás ingredientes.', duration: 10, tips: [] },
+        { stepNumber: 2, title: 'Preparar la fuente', description: 'Calienta el horno a 200 °C. Acomoda las presas y las papas cortadas en una fuente.', duration: 5, tips: [] },
+        { stepNumber: 3, title: 'Hornear', description: 'Hornea hasta que el pollo esté completamente cocido y dorado. Voltea las papas a mitad de cocción y comprueba el centro de la presa más gruesa.', duration: 55, tips: [] },
+      ],
+    },
+    {
+      slug: 'papas-doradas-sal-ahumada',
+      title: 'Papas Doradas con Sal Ahumada',
+      subtitle: 'Guarnición sencilla con un toque aromático',
+      description: 'Papas horneadas con aceite de oliva, pimienta, orégano y sal ahumada.',
+      story: 'Una receta de muestra que enseña cómo una sal de acabado puede aportar un aroma distinto a una guarnición cotidiana.',
+      difficulty: 'FÁCIL', prepTime: 10, cookTime: 35, totalTime: 45, servings: 4, baseServings: 4,
+      cuisineType: 'Peruana', mealType: ['ACOMPAÑAMIENTO', 'ALMUERZO', 'CENA'], occasion: ['DÍA A DÍA'],
+      tags: ['papas', 'guarnición', 'sal ahumada', 'demo'], nutritionInfo: null,
+      tips: ['Corta las papas en tamaños similares.', 'Añade la sal ahumada al final para preservar su aroma.'],
+      warnings: ['Ajusta la cantidad de sal a tu gusto y a las necesidades de quienes comerán.'],
+      isPublished: true, publishedAt: new Date(), authorId: superAdmin.id,
+      ingredients: [
+        { name: 'Papas pequeñas', quantity: new Decimal('800'), unit: 'g', productId: null, originalQuantity: new Decimal('800'), originalUnit: 'g' },
+        { name: 'Aceite de oliva', quantity: new Decimal('2'), unit: 'cda', productId: aceite.id, originalQuantity: new Decimal('2'), originalUnit: 'cda' },
+        { name: 'Sal de Maras', quantity: new Decimal('1'), unit: 'cdta', productId: salmar.id, originalQuantity: new Decimal('1'), originalUnit: 'cdta' },
+        { name: 'Orégano', quantity: new Decimal('1'), unit: 'cdta', productId: null, originalQuantity: new Decimal('1'), originalUnit: 'cdta' },
+        { name: 'Pimienta negra', quantity: new Decimal('1'), unit: 'pizca', productId: null, originalQuantity: new Decimal('1'), originalUnit: 'pizca' },
+      ],
+      products: [{ productId: aceite.id, quantity: 1, isRequired: true }, { productId: salmar.id, quantity: 1, isRequired: true }],
+      steps: [
+        { stepNumber: 1, title: 'Sazonar', description: 'Lava y corta las papas en mitades o cuartos. Mézclalas con aceite, orégano y pimienta.', duration: 5, tips: [] },
+        { stepNumber: 2, title: 'Hornear', description: 'Distribuye en una sola capa y hornea a 220 °C durante 30 a 40 minutos, girando a mitad del tiempo, hasta que estén tiernas y doradas.', duration: 35, tips: [] },
+        { stepNumber: 3, title: 'Terminar y servir', description: 'Agrega sal al salir del horno, mezcla con cuidado y sirve caliente.', duration: 5, tips: [] },
+      ],
+    },
+    {
+      slug: 'vinagreta-miel-aguaymanto',
+      title: 'Vinagreta de Aguaymanto y Miel',
+      subtitle: 'Aderezo agridulce para ensaladas y vegetales',
+      description: 'Vinagre de manzana, aceite de oliva, mermelada de aguaymanto y miel en una vinagreta fácil de preparar.',
+      story: 'Una combinación de muestra para jugar con sabores ácidos y dulces usando productos de la despensa.',
+      difficulty: 'FÁCIL', prepTime: 10, cookTime: 0, totalTime: 10, servings: 4, baseServings: 4,
+      cuisineType: 'Fusión', mealType: ['ENSALADA', 'ENTRADA'], occasion: ['DÍA A DÍA', 'REUNIÓN FAMILIAR'],
+      tags: ['vinagreta', 'ensalada', 'aguaymanto', 'demo'], nutritionInfo: null,
+      tips: ['Agita antes de servir.', 'Ajusta dulzor y acidez poco a poco.'],
+      warnings: ['Revisa los ingredientes de la mermelada y de la miel que uses.'],
+      isPublished: true, publishedAt: new Date(), authorId: superAdmin.id,
+      ingredients: [
+        { name: 'Aceite de oliva', quantity: new Decimal('3'), unit: 'cda', productId: aceite.id, originalQuantity: new Decimal('3'), originalUnit: 'cda' },
+        { name: 'Vinagre de manzana', quantity: new Decimal('1'), unit: 'cda', productId: vinagre.id, originalQuantity: new Decimal('1'), originalUnit: 'cda' },
+        { name: 'Mermelada de aguaymanto', quantity: new Decimal('1'), unit: 'cda', productId: null, originalQuantity: new Decimal('1'), originalUnit: 'cda' },
+        { name: 'Miel', quantity: new Decimal('1'), unit: 'cdta', productId: null, originalQuantity: new Decimal('1'), originalUnit: 'cdta' },
+        { name: 'Sal de Maras', quantity: new Decimal('1'), unit: 'pizca', productId: salmar.id, originalQuantity: new Decimal('1'), originalUnit: 'pizca' },
+      ],
+      products: [{ productId: aceite.id, quantity: 1, isRequired: true }, { productId: vinagre.id, quantity: 1, isRequired: true }, { productId: salmar.id, quantity: 1, isRequired: false }],
+      steps: [
+        { stepNumber: 1, title: 'Mezclar', description: 'Combina el vinagre, la mermelada, la miel y una pizca de sal en un frasco limpio.', duration: 3, tips: [] },
+        { stepNumber: 2, title: 'Emulsionar', description: 'Añade el aceite, tapa y agita hasta integrar. Prueba y ajusta dulzor o acidez.', duration: 2, tips: [] },
+        { stepNumber: 3, title: 'Servir', description: 'Aliña hojas verdes o vegetales justo antes de servir. Refrigera lo que sobre en un recipiente cerrado y consúmelo pronto.', duration: 5, tips: [] },
+      ],
+    },
   ];
 
   for (const recipeData of recipes) {
@@ -1966,6 +2075,26 @@ async function main() {
   // ============================================
   console.log('📄 Creando páginas legales...');
 
+  const demoPageContent: Record<string, string> = {
+    'nuestra-historia': '<h2>Una despensa con identidad</h2><p>Pizca del Monte es una propuesta de tienda inspirada en los ingredientes que dan carácter a la cocina peruana: ajíes, sales, hierbas, aceites y mezclas para compartir.</p><h2>Del ingrediente a la mesa</h2><p>La idea nace de una pregunta cotidiana: qué pequeño ingrediente puede transformar un plato. El catálogo reúne productos para cocinar a diario y descubrir combinaciones nuevas.</p><h2>Cocina que se comparte</h2><p>Este espacio conecta productos con preparaciones, consejos y formas sencillas de usarlos.</p><p><strong>Contenido demo:</strong> adapta este relato a la historia real del negocio, fundadores, productores y procedencias antes de publicarlo como información institucional.</p>',
+    contacto: '<h2>Consultas sobre productos</h2><p>Para preguntar por ingredientes, tamaños o formas de uso, ten a la mano el nombre del producto y su presentación.</p><h2>Ayuda con un pedido</h2><p>En una tienda activa, comparte el número de pedido y el correo usado al comprar. No envíes contraseñas ni datos completos de tarjetas por mensajería.</p><h2>Ventas para negocios y regalos</h2><p>Restaurantes, tiendas y empresas pueden consultar por compras al por mayor, packs personalizados o presentaciones. Los mínimos y condiciones dependerán de la operación configurada.</p><h2>Canales de prueba</h2><p>Correo ilustrativo: contacto@pizcadelmonte.example (dominio reservado, no recibe mensajes). Horario propuesto para la maqueta: lunes a viernes de 9 a. m. a 6 p. m. y sábados de 9 a. m. a 1 p. m.; no hay personal atendiendo el canal demo.</p>',
+    sostenibilidad: '<h2>Elegir con información</h2><p>Una ficha clara ayuda a comparar tamaños, usos y contenido, y a escoger lo que realmente se va a aprovechar.</p><h2>Aprovechar cada ingrediente</h2><p>Las recetas pueden ayudar a incorporar especias, aceites y mezclas en distintas preparaciones. Mantén los productos secos cerrados y lejos de humedad, calor y luz directa.</p><h2>Envases y proveedores</h2><p>La tienda puede explorar formatos de reposición y reducir embalaje innecesario. Los datos sobre envases, productores, origen y prácticas se publicarán cuando estén verificados.</p><p><strong>Contenido demo:</strong> estos principios no representan certificaciones ni resultados ambientales auditados.</p>',
+    prensa: '<h2>Sobre la marca</h2><p>Pizca del Monte presenta una tienda digital de especias, sales, aceites, mezclas, accesorios y packs gourmet inspirados en la cocina peruana.</p><h2>Historia de producto</h2><p>Artículo demo: cómo elegir una sal para terminar verduras, papas y carnes, comparando grano, intensidad y uso.</p><h2>Recetario de temporada</h2><p>Artículo demo: ideas para llevar ajíes, hierbas y aceites a la cocina cotidiana, con enlaces a recetas ilustrativas.</p><h2>Packs para compartir</h2><p>Artículo demo: combinaciones de regalo para anfitriones y amantes de la cocina.</p><h2>Material de prensa</h2><p>En una versión pública se habilitarán el logotipo descargable, fotografías autorizadas, descripción institucional y datos de vocería.</p><p><strong>Contenido demo:</strong> estos artículos no son comunicados oficiales.</p>',
+    'trabaja-con-nosotros': '<h2>Asistente de catálogo y contenido · ejemplo demo</h2><p>Organizar fichas, revisar presentaciones, preparar ideas de recetas y mantener clara la información del catálogo.</p><h2>Coordinación de operaciones · ejemplo demo</h2><p>Apoyar el control de inventario, armado de packs, coordinación de despachos y seguimiento de incidencias.</p><h2>Atención digital · ejemplo demo</h2><p>Orientar sobre productos y pedidos y documentar consultas frecuentes para mejorar la tienda.</p><h2>Convocatorias reales</h2><p>Los avisos futuros indicarán responsabilidades, modalidad, ubicación, requisitos, compensación si corresponde, fecha de cierre y canal de postulación.</p><p><strong>Contenido demo:</strong> los puestos son ejemplos; no hay vacantes activas ni se reciben postulaciones.</p>',
+    ofertas: '<h2>Ahorro para descubrir sabores</h2><p>Esta muestra presenta packs y favoritos con precio anterior y descuento de ejemplo para probar el diseño de las promociones.</p><h2>Condiciones en una campaña real</h2><p>Una promoción activa debe indicar vigencia, condiciones, productos incluidos y stock. El precio aplicado debe ser visible antes de confirmar el pedido.</p><p><strong>Contenido demo:</strong> los descuentos y precios de esta página no son ofertas comerciales vigentes.</p>',
+    packs: '<h2>Combinaciones para cada ocasión</h2><p>Explora packs para parrillas, cocina criolla, amantes del picante, despensas cotidianas y regalos.</p><h2>Contenido de cada pack</h2><p>Las fichas indican una combinación sugerida. En una tienda activa deben confirmarse los productos, presentaciones, posibles sustituciones y precio final.</p><h2>Regalos gourmet</h2><p>La colección de muestra enseña cómo combinar sabores, accesorios y una tarjeta de ideas.</p><p><strong>Contenido demo:</strong> los packs y su disponibilidad son referenciales.</p>',
+    recetas: '<h2>Recetas para probar en casa</h2><p>El recetario reúne preparaciones peruanas y sugerencias para usar especias, sales, aceites y mezclas del catálogo.</p><h2>Adapta cada preparación</h2><p>Ajusta cantidades, picor y sal a tu gusto; los tiempos dependen de los ingredientes y del equipo de cocina.</p><p><strong>Contenido demo:</strong> ingredientes e imágenes son referenciales. Considera las buenas prácticas de manipulación y cocción de alimentos.</p>',
+    'preguntas-frecuentes': '<h2>¿Los productos y precios son reales?</h2><p>No. Nombres, imágenes, presentaciones, precios y existencias son datos de muestra.</p><h2>¿Puedo comprar?</h2><p>Puedes probar la navegación y el carrito, pero no se cobra dinero ni se procesa una compra real.</p><h2>¿Qué debo revisar en un producto?</h2><p>En un artículo real, consulta su envase para confirmar ingredientes, alérgenos, lote, vencimiento y valores nutricionales.</p><h2>¿Cómo se conservan las especias?</h2><p>Como orientación general, mantenlas cerradas en un lugar fresco y seco, lejos de luz directa y humedad; sigue la etiqueta particular.</p><h2>¿Cómo funcionan envíos, pagos y devoluciones?</h2><p>La cobertura, tarifas, medios de pago y política de cambios se confirmarán antes de habilitar ventas.</p><h2>¿Emitirán comprobantes?</h2><p>La emisión dependerá de la configuración tributaria real; esta demo no genera comprobantes válidos.</p><p><strong>Contenido demo:</strong> no ingreses datos de pago ni información personal real.</p>',
+    'envios-y-cobertura': '<h2>Zonas de entrega</h2><p>La cobertura se organizará por zonas y se confirmará según distrito, código postal y disponibilidad del operador logístico.</p><h2>Tarifa antes de pagar</h2><p>El costo aparecerá antes de confirmar la compra y puede variar por destino, peso, tamaño del paquete y tipo de entrega.</p><h2>Preparación y tránsito</h2><p>El plazo combina preparación del pedido y transporte; puede cambiar por feriados, alta demanda o destino.</p><h2>Seguimiento</h2><p>Al asignarse una guía, el cliente podrá consultar el estado desde el correo o Mis pedidos.</p><h2>Recepción del paquete</h2><p>Revisa el empaque y conserva la caja si necesitas reportar daños o faltantes por el canal oficial.</p><p><strong>Contenido demo:</strong> no hay cobertura, tarifas, operadores ni plazos vigentes en esta tienda.</p>',
+    'cambios-y-devoluciones': '<h2>Cómo se solicitaría atención</h2><p>Conserva el número de pedido, comprobante y empaque. Describe el inconveniente y adjunta fotografías por el canal oficial habilitado.</p><h2>Casos que se revisarían</h2><p>Daños de transporte, pedidos incompletos, producto distinto o problemas de calidad pueden requerir revisión según el estado y naturaleza del artículo.</p><h2>Evaluación y respuesta</h2><p>La política activa indicará plazos, excepciones, documentación y opciones disponibles conforme a la normativa aplicable.</p><p><strong>Contenido demo:</strong> no se reciben devoluciones reales.</p>',
+    'medios-de-pago': '<h2>Opciones de pago</h2><p>El checkout mostrará únicamente medios de pago integrados y probados, como una pasarela autorizada u otras opciones que el negocio decida habilitar.</p><h2>Confirmación</h2><p>Una compra se confirma cuando el sistema valida el pago y genera el aviso correspondiente.</p><h2>Seguridad</h2><p>Los pagos deben procesarse mediante proveedores especializados. Nunca compartas contraseñas bancarias ni códigos de seguridad por chat.</p><p><strong>Contenido demo:</strong> no se acepta ningún pago.</p>',
+    'facturacion-electronica': '<h2>Boleta o factura</h2><p>En una compra activa podrás indicar el tipo de comprobante y completar los datos necesarios.</p><h2>Entrega del documento</h2><p>El comprobante electrónico se enviará al correo indicado y quedará asociado al pedido.</p><h2>Correcciones</h2><p>Las solicitudes de corrección se revisarán conforme a los procedimientos tributarios aplicables.</p><p><strong>Contenido demo:</strong> no se emiten comprobantes tributarios.</p>',
+    'terminos-y-condiciones': '<h2>Catálogo y precios</h2><p>Las fichas activas deben describir producto, presentación, precio, disponibilidad y condiciones aplicables.</p><h2>Pedidos, pago y entrega</h2><p>Una solicitud se confirma tras validar el pago. Cobertura, costo, plazo, cambios y devoluciones deben informarse antes de la compra.</p><h2>Identificación del proveedor</h2><p>La versión final incluirá razón social, RUC, domicilio y canales de atención.</p><p><strong>Contenido demo, no contractual:</strong> requiere datos reales del titular y revisión legal antes de operar.</p>',
+    'politica-de-privacidad': '<h2>Datos que podría solicitar la tienda</h2><p>Una compra real puede requerir nombre, documento para comprobante, correo, teléfono y dirección de entrega.</p><h2>Usos de la información</h2><p>Los datos pueden utilizarse para gestionar cuentas, pedidos, pagos, entregas, consultas y obligaciones legales.</p><h2>Proveedores y seguridad</h2><p>Pasarelas, correo, alojamiento y logística recibirían solo los datos necesarios para sus funciones, con medidas de seguridad adecuadas.</p><h2>Consultas y derechos</h2><p>La política final identificará responsable, proveedores, plazos de conservación y canal para ejercer derechos.</p><p><strong>Contenido demo:</strong> no ingreses información personal real.</p>',
+    'politica-de-cookies': '<h2>Almacenamiento local</h2><p>Esta demo conserva el carrito de prueba en el navegador; al borrar sus datos, el carrito puede desaparecer.</p><h2>Servicios de medición</h2><p>La política final identificará analítica, publicidad y otros servicios que se integren efectivamente.</p><h2>Preferencias</h2><p>Puedes administrar o borrar el almacenamiento desde la configuración de tu navegador.</p><p><strong>Contenido demo:</strong> revisar esta información frente a las herramientas activas antes de producción.</p>',
+    'libro-de-reclamaciones': '<h2>Formulario y datos del proveedor</h2><p>Antes de vender se habilitará el formulario y se incorporarán los datos de identificación exigidos para el proveedor.</p><h2>Registro de la solicitud</h2><p>La versión operativa permitirá distinguir reclamos y quejas, entregar constancia y conservar el registro.</p><h2>Seguimiento</h2><p>El canal real comunicará un número de registro y permitirá dar respuesta dentro del plazo legal aplicable.</p><p><strong>Contenido demo:</strong> esta página no recibe reclamaciones y no sustituye un Libro de Reclamaciones virtual operativo.</p>',
+  };
+
   const legalPages = [
     { slug: 'terminos-y-condiciones', title: 'Términos y Condiciones', template: 'legal', isSystem: true },
     { slug: 'politica-de-privacidad', title: 'Política de Privacidad', template: 'legal', isSystem: true },
@@ -1977,13 +2106,19 @@ async function main() {
     { slug: 'nuestra-historia', title: 'Nuestra Historia', template: 'about', isSystem: false },
     { slug: 'contacto', title: 'Contacto', template: 'contact', isSystem: true },
     { slug: 'preguntas-frecuentes', title: 'Preguntas Frecuentes', template: 'faq', isSystem: true },
+    { slug: 'sostenibilidad', title: 'Sostenibilidad', template: 'default', isSystem: false },
+    { slug: 'prensa', title: 'Prensa', template: 'default', isSystem: false },
+    { slug: 'trabaja-con-nosotros', title: 'Trabaja con Nosotros', template: 'default', isSystem: false },
+    { slug: 'ofertas', title: 'Ofertas', template: 'collection', isSystem: false },
+    { slug: 'packs', title: 'Packs Gourmet', template: 'collection', isSystem: false },
+    { slug: 'recetas', title: 'Recetario', template: 'default', isSystem: false },
   ];
 
   for (const page of legalPages) {
     await prisma.page.upsert({
       where: { slug: page.slug },
-      update: {},
-      create: { ...page, status: 'PUBLISHED', publishedAt: new Date(), content: `<h1>${page.title}</h1><p>Contenido pendiente de edición desde el panel de administración.</p>` },
+      update: demoPageContent[page.slug] ? { content: demoPageContent[page.slug], status: 'PUBLISHED' } : {},
+      create: { ...page, status: 'PUBLISHED', publishedAt: new Date(), content: demoPageContent[page.slug] ?? `<h1>${page.title}</h1><p>Contenido de demostración de Pizca del Monte.</p>` },
     });
   }
 
@@ -2128,7 +2263,7 @@ async function main() {
   console.log('  - Listas de precios: 1 (mayorista)');
   console.log('  - Transportistas: 4 (Shalom, Olva, Serpost, Pickup)');
   console.log('  - Almacenes: 2');
-  console.log('  - Recetas: 3 publicadas (Huancaína, Lomo Saltado, Ceviche)');
+  console.log('  - Recetas: 7 publicadas (clásicos peruanos y nuevas ideas de uso)');
   console.log('  - Páginas legales: 10');
   console.log('  - Menús: 3 (header, footer, mobile)');
   console.log('  - Redes sociales: 5');
