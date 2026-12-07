@@ -15,12 +15,12 @@ const carrierFields = z.object({
   apiKey: z.string().trim().optional(),
   apiSecret: z.string().trim().optional(),
   trackingUrl: z.string().url().optional().or(z.literal('')),
-  supportsPickup: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
-  supportsDropoff: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
+  supportsPickup: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
+  supportsDropoff: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
   maxWeight: z.string().trim().regex(/^\d{1,6}(?:\.\d{1,3})?$/).optional().nullable(),
   maxDimensions: z.string().optional().nullable(),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
-  priority: z.string().trim().regex(/^\d{1,3}$/).transform(Number).default('0'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
+  priority: z.string().trim().regex(/^\d{1,3}$/).default('0').transform(Number),
   config: z.string().optional().nullable(),
 });
 
@@ -32,7 +32,7 @@ const zoneFields = z.object({
   provinces: z.string().optional(),
   districts: z.string().optional(),
   postalCodes: z.string().optional(),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
 });
 
 const rateFields = z.object({
@@ -46,8 +46,8 @@ const rateFields = z.object({
   pricePerKg: z.string().trim().regex(/^\d{1,10}(?:\.\d{1,2})?$/).default('0'),
   pricePerKm: z.string().trim().regex(/^\d{1,10}(?:\.\d{1,2})?$/).default('0'),
   estimatedDays: z.string().trim().regex(/^\d{1,3}$/).transform(Number),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
-  sortOrder: z.string().trim().regex(/^\d{1,3}$/).transform(Number).default('0'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
+  sortOrder: z.string().trim().regex(/^\d{1,3}$/).default('0').transform(Number),
 });
 
 const ruleFields = z.object({
@@ -56,13 +56,13 @@ const ruleFields = z.object({
   categoryId: z.string().cuid().optional().nullable(),
   carrierId: z.string().cuid().optional().nullable(),
   zoneId: z.string().cuid().optional().nullable(),
-  freeShipping: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
+  freeShipping: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
   fixedPrice: z.string().trim().regex(/^\d{1,10}(?:\.\d{1,2})?$/).optional().nullable(),
-  multiplier: z.string().trim().regex(/^\d{1,3}(?:\.\d{1,2})?$/).transform(Number).default('1.0'),
-  minQty: z.string().trim().regex(/^\d{1,3}$/).transform(Number).default('1'),
+  multiplier: z.string().trim().regex(/^\d{1,3}(?:\.\d{1,2})?$/).default('1.0').transform(Number),
+  minQty: z.string().trim().regex(/^\d{1,3}$/).default('1').transform(Number),
   maxQty: z.string().trim().regex(/^\d{1,3}$/).transform(Number).optional().nullable(),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
-  priority: z.string().trim().regex(/^\d{1,3}$/).transform(Number).default('0'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
+  priority: z.string().trim().regex(/^\d{1,3}$/).default('0').transform(Number),
 });
 
 // Carrier CRUD

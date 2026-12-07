@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 
 const querySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
@@ -30,13 +31,13 @@ export async function GET(request: NextRequest) {
     const { page, limit, search, status, type, sort, order } = parsed.data;
     const skip = (page - 1) * limit;
 
-    const where: any = {};
+    const where: any = { AND: [] };
 
     if (search) {
-      where.OR = [
+      where.AND.push({ OR: [
         { code: { contains: search, mode: 'insensitive' } },
         { name: { contains: search, mode: 'insensitive' } },
-      ];
+      ] });
     }
 
     if (type) {
@@ -44,11 +45,13 @@ export async function GET(request: NextRequest) {
     }
 
     const now = new Date();
+    const exhaustedCoupons = status === 'active' || status === 'exhausted'
+      ? await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM coupons WHERE "usageLimit" IS NOT NULL AND "usageCount" >= "usageLimit"`)
+      : [];
     if (status === 'active') {
       where.isActive = true;
-      where.startDate = { lte: now };
-      where.OR = [{ endDate: null }, { endDate: { gte: now } }];
-      where.usageCount = { lt: 1000000 }; // Not exhausted
+      where.AND.push({ startDate: { lte: now } }, { OR: [{ endDate: null }, { endDate: { gte: now } }] });
+      where.id = { notIn: exhaustedCoupons.map(({ id }) => id) };
     } else if (status === 'inactive') {
       where.isActive = false;
     } else if (status === 'expired') {
@@ -58,9 +61,10 @@ export async function GET(request: NextRequest) {
       where.isActive = true;
       where.startDate = { gt: now };
     } else if (status === 'exhausted') {
-      where.usageLimit = { not: null };
-      where.usageCount = { gte: 1000000 }; // This is a placeholder, actual check would be usageCount >= usageLimit
+      where.id = { in: exhaustedCoupons.map(({ id }) => id) };
     }
+
+    if (where.AND.length === 0) delete where.AND;
 
     const allowedSortFields = ['code', 'name', 'type', 'value', 'startDate', 'endDate', 'usageCount', 'createdAt'];
     const sortField = allowedSortFields.includes(sort) ? sort : 'startDate';

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, Search, ChevronDown, ChevronUp, Trash2, Edit, ToggleLeft, ToggleRight, Copy } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Toast, useToast } from '@/components/ui/toast';
+import { useToast } from '@/hooks/use-toast';
 
 type Coupon = {
   id: string;
@@ -29,20 +30,20 @@ type Coupon = {
   _count: { products: number };
 };
 
-export default function CuponesPage({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; status?: string; type?: string }> }) {
+export default function CuponesPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'startDate', direction: 'desc' });
   const { toast } = useToast();
 
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const search = params.search || '';
-  const status = params.status || '';
-  const type = params.type || '';
+  const urlParams = useSearchParams();
+  const page = Number(urlParams.get('page')) || 1;
+  const search = urlParams.get('search') || '';
+  const status = urlParams.get('status') || '';
+  const type = urlParams.get('type') || '';
 
-  const fetchCoupons = async () => {
+  const fetchCoupons = useCallback(async () => {
     setLoading(true);
     try {
       const searchParams = new URLSearchParams();
@@ -65,7 +66,7 @@ export default function CuponesPage({ searchParams }: { searchParams: Promise<{ 
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, status, type, sortConfig]);
 
   const handleSort = (key: string) => {
     setSortConfig(prev => ({
@@ -99,6 +100,8 @@ export default function CuponesPage({ searchParams }: { searchParams: Promise<{ 
     await navigator.clipboard.writeText(code);
     toast({ title: 'Copiado', description: `Código ${code} copiado al portapapeles` });
   };
+
+  useEffect(() => { void fetchCoupons(); }, [fetchCoupons]);
 
   return (
     <div className="space-y-6">
@@ -171,23 +174,23 @@ export default function CuponesPage({ searchParams }: { searchParams: Promise<{ 
           <TableHeader>
             <TableRow>
               <TableHead className="cursor-pointer" onClick={() => handleSort('code')}>
-                <div className="flex items-center gap-2">Código <getSortIcon key="code" /></div>
+                <div className="flex items-center gap-2">Código {getSortIcon("code")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>
-                <div className="flex items-center gap-2">Nombre <getSortIcon key="name" /></div>
+                <div className="flex items-center gap-2">Nombre {getSortIcon("name")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('type')}>
-                <div className="flex items-center gap-2">Tipo <getSortIcon key="type" /></div>
+                <div className="flex items-center gap-2">Tipo {getSortIcon("type")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('value')}>
-                <div className="flex items-center gap-2">Valor <getSortIcon key="value" /></div>
+                <div className="flex items-center gap-2">Valor {getSortIcon("value")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('startDate')}>
-                <div className="flex items-center gap-2">Vigencia <getSortIcon key="startDate" /></div>
+                <div className="flex items-center gap-2">Vigencia {getSortIcon("startDate")}</div>
               </TableHead>
               <TableHead>Ámbito</TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('usageCount')}>
-                <div className="flex items-center gap-2">Usos <getSortIcon key="usageCount" /></div>
+                <div className="flex items-center gap-2">Usos {getSortIcon("usageCount")}</div>
               </TableHead>
               <TableHead>Estado</TableHead>
               <TableHead className="w-[140px]">Acciones</TableHead>

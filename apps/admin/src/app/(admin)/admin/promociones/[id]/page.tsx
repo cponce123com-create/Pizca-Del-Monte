@@ -18,7 +18,7 @@ export default async function PromocionDetailPage({ params }: Props) {
       products: {
         include: {
           product: { include: { media: { where: { isPrimary: true }, take: 1 } } },
-          variant: { include: { media: { where: { isPrimary: true }, take: 1 } } },
+          variant: true,
           category: true,
           collection: true,
         },

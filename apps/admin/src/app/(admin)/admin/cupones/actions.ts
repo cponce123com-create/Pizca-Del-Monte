@@ -15,11 +15,11 @@ const couponFields = z.object({
   minOrderAmount: z.string().trim().regex(/^\d{1,10}(?:\.\d{1,2})?$/).optional().nullable(),
   maxDiscount: z.string().trim().regex(/^\d{1,10}(?:\.\d{1,2})?$/).optional().nullable(),
   usageLimit: z.string().trim().regex(/^\d{1,9}$/).optional().nullable(),
-  perCustomerLimit: z.string().trim().regex(/^\d{1,9}$/).transform(Number).default('1'),
+  perCustomerLimit: z.string().trim().regex(/^\d{1,9}$/).default('1').transform(Number),
   startDate: z.string().datetime(),
   endDate: z.string().datetime().optional().nullable(),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
-  appliesToAll: z.enum(['on', 'off']).transform(v => v === 'on').default('off'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
+  appliesToAll: z.enum(['on', 'off']).default('off').transform(v => v === 'on'),
   promotionId: z.string().cuid().optional().nullable(),
 });
 

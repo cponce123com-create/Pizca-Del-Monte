@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Search, ChevronDown, ChevronUp, FileText, Download, Eye, RefreshCw, AlertCircle, CheckCircle, XCircle, Clock, Archive, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,7 +40,7 @@ type Document = {
   } | null;
 };
 
-export default function DocumentosPage({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; type?: string; status?: string; dateFrom?: string; dateTo?: string }> }) {
+export default function DocumentosPage() {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -49,15 +50,15 @@ export default function DocumentosPage({ searchParams }: { searchParams: Promise
   const [voidForm, setVoidForm] = useState({ reason: '' });
   const [isVoiding, setIsVoiding] = useState(false);
 
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const search = params.search || '';
-  const type = params.type || '';
-  const status = params.status || '';
-  const dateFrom = params.dateFrom || '';
-  const dateTo = params.dateTo || '';
+  const urlParams = useSearchParams();
+  const page = Number(urlParams.get('page')) || 1;
+  const search = urlParams.get('search') || '';
+  const type = urlParams.get('type') || '';
+  const status = urlParams.get('status') || '';
+  const dateFrom = urlParams.get('dateFrom') || '';
+  const dateTo = urlParams.get('dateTo') || '';
 
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     setLoading(true);
     try {
       const searchParams = new URLSearchParams();
@@ -82,7 +83,7 @@ export default function DocumentosPage({ searchParams }: { searchParams: Promise
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, type, status, dateFrom, dateTo, sortConfig]);
 
   const handleSort = (key: string) => {
     setSortConfig(prev => ({ key, direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc' }));
@@ -185,6 +186,8 @@ export default function DocumentosPage({ searchParams }: { searchParams: Promise
     }
   };
 
+  useEffect(() => { void fetchDocuments(); }, [fetchDocuments]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -248,18 +251,18 @@ export default function DocumentosPage({ searchParams }: { searchParams: Promise
           <TableHeader>
             <TableRow>
               <TableHead className="cursor-pointer" onClick={() => handleSort('type')}>
-                <div className="flex items-center gap-2">Tipo <getSortIcon key="type" /></div>
+                <div className="flex items-center gap-2">Tipo {getSortIcon("type")}</div>
               </TableHead>
               <TableHead>Serie-Numero</TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('orderNumber')}>
-                <div className="flex items-center gap-2">Orden <getSortIcon key="orderNumber" /></div>
+                <div className="flex items-center gap-2">Orden {getSortIcon("orderNumber")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('customerName')}>
-                <div className="flex items-center gap-2">Cliente <getSortIcon key="customerName" /></div>
+                <div className="flex items-center gap-2">Cliente {getSortIcon("customerName")}</div>
               </TableHead>
               <TableHead>Documento</TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('createdAt')}>
-                <div className="flex items-center gap-2">Fecha <getSortIcon key="createdAt" /></div>
+                <div className="flex items-center gap-2">Fecha {getSortIcon("createdAt")}</div>
               </TableHead>
               <TableHead>Estado SUNAT</TableHead>
               <TableHead className="w-[180px]">Acciones</TableHead>
@@ -371,7 +374,8 @@ export default function DocumentosPage({ searchParams }: { searchParams: Promise
               <Button type="submit" variant="destructive" disabled={isVoiding || !voidForm.reason.trim()}>
                 {isVoiding ? 'Anulando...' : 'Anular Documento'}
               </Button>
-            </DialogFooter          </form>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

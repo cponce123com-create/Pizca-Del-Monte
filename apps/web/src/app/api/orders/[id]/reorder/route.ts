@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth/config';
+import { auth } from '@/lib/auth/config';
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
 
     if (!session?.user) {
       return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
@@ -23,11 +22,12 @@ export async function POST(
           include: {
             product: {
               include: {
-                images: { where: { isPrimary: true }, take: 1 },
-                variants: { where: { isActive: true } },
+                media: { where: { isPrimary: true }, take: 1 },
+                inventory: true,
+                variants: true,
               },
             },
-            variant: true,
+            variant: { include: { inventory: true } },
           },
         },
       },
@@ -55,10 +55,10 @@ export async function POST(
       let availableQty = 0;
 
       if (item.variantId && item.variant) {
-        available = item.variant.isActive && item.variant.inventory?.availableQty >= item.quantity;
+        available = item.product?.status === 'ACTIVE' && (item.variant.inventory?.availableQty ?? 0) >= item.quantity;
         availableQty = item.variant.inventory?.availableQty || 0;
       } else if (item.product) {
-        available = item.product.isActive && item.product.inventory?.availableQty >= item.quantity;
+        available = item.product.status === 'ACTIVE' && (item.product.inventory?.availableQty ?? 0) >= item.quantity;
         availableQty = item.product.inventory?.availableQty || 0;
       }
 
@@ -117,6 +117,7 @@ export async function POST(
             cartId: cart.id,
             productId: item.productId,
             variantId: item.variantId,
+            price: item.unitPrice,
             quantity: item.quantity,
           },
         });

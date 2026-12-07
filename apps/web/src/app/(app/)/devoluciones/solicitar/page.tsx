@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -62,7 +62,7 @@ export default function SolicitarDevolucionPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       const response = await fetch('/api/orders?status=DELIVERED&limit=50', {
         credentials: 'include',
@@ -83,11 +83,11 @@ export default function SolicitarDevolucionPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderIdParam]);
 
   useEffect(() => {
     fetchOrders();
-  }, [orderIdParam]);
+  }, [fetchOrders]);
 
   const handleItemChange = (itemId: string, field: string, value: any) => {
     setSelectedItems(prev => ({
@@ -245,7 +245,7 @@ export default function SolicitarDevolucionPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               <p className="mt-4 text-gray-600">No tienes pedidos entregados recientes para devolver.</p>
-              <p className="text-sm text-gray-500 mt-1">Los pedidos deben estar en estado "Entregado" y tener menos de 30 días.</p>
+              <p className="text-sm text-gray-500 mt-1">Los pedidos deben estar en estado &quot;Entregado&quot; y tener menos de 30 días.</p>
             </div>
           ) : (
             <div className="space-y-3">

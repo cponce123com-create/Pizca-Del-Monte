@@ -81,15 +81,16 @@ export function DemoDashboard({ initial, logout }: Props) {
       const saved = localStorage.getItem(demoStorageKey);
       if (saved) {
         const data: unknown = JSON.parse(saved);
-        if (data && typeof data === 'object' && navigation.every(name => Array.isArray((data as DemoStore)[name]))) {
-          setStore(data as DemoStore);
+        if (data && typeof data === 'object') {
+          const savedStore = data as Partial<DemoStore>;
+          setStore({ ...initial, ...savedStore, bundles: Array.isArray(savedStore.bundles) ? savedStore.bundles : initial.bundles });
         }
       }
     } catch {
       setError('No se pudo leer el almacenamiento del navegador.');
     }
     setReady(true);
-  }, []);
+  }, [initial]);
 
   function persist(next: DemoStore) {
     localStorage.setItem(demoStorageKey, JSON.stringify(next));
@@ -224,6 +225,7 @@ export function DemoDashboard({ initial, logout }: Props) {
             </div>
           </div>
           {module === 'users' && <p className="text-sm text-muted-foreground">Usuarios de simulación. La cuenta de acceso demo es fija.</p>}
+          {module === 'bundles' && <p className="text-sm text-muted-foreground">Arma paquetes con productos del catálogo. Escribe un SKU y cantidad por línea, por ejemplo <code>DEMO-001:2</code>. Estos cambios son una simulación guardada en este navegador.</p>}
           {module === 'receipts' && <p className="text-sm text-muted-foreground">Constancias de práctica sin validez fiscal.</p>}
           {module === 'shipments' && <p className="text-sm text-muted-foreground">Seguimiento registrado manualmente.</p>}
           {draft && <form key={draft.id} className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2" onSubmit={submit}>

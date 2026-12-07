@@ -32,3 +32,8 @@ test('deja que el panel configurado procese el inicio de sesión', () => {
   process.env.ADMIN_AUTH_SECRET = 'a'.repeat(40);
   expect(middleware().status).toBe(200);
 });
+
+test('mantiene disponible la ruta de salud aunque el panel esté bloqueado', () => {
+  const response = middleware({ nextUrl: { pathname: '/api/health' } });
+  expect(response.status).toBe(200);
+});

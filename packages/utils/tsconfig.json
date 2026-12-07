@@ -1,9 +1,10 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "rootDir": "src",
     "baseUrl": ".",
-    "paths": {},
+    "paths": {
+      "@pizca/database": ["../database/src"]
+    },
     "module": "NodeNext",
     "moduleResolution": "NodeNext"
   },

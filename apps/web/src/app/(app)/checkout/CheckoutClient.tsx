@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2, ShoppingBag, MapPin, CreditCard, Truck, Lock, Check, ChevronRight, X, Mail, Phone, User, Home, Building2, ArrowLeft, ArrowRight, RotateCcw, AlertCircle, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { useToast } from '@/hooks/use-toast';
 
 interface CartItem {
@@ -189,7 +189,7 @@ export function CheckoutClient() {
     } finally {
       setIsLoading(false);
     }
-  }, [router]);
+  }, [router, toast]);
 
   useEffect(() => {
     fetchSummary();

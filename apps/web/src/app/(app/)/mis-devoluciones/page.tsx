@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -92,7 +92,7 @@ export default function MisDevolucionesPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [selectedReturn, setSelectedReturn] = useState<Return | null>(null);
 
-  const fetchReturns = async () => {
+  const fetchReturns = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -124,11 +124,11 @@ export default function MisDevolucionesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [pagination.page, pagination.limit, statusFilter]);
 
   useEffect(() => {
     fetchReturns();
-  }, [pagination.page, statusFilter]);
+  }, [fetchReturns]);
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '-';

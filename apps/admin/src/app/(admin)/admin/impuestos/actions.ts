@@ -10,7 +10,7 @@ const taxConfigFields = z.object({
   name: z.string().trim().min(1).max(120),
   type: z.enum(['IGV', 'ISC', 'PERCEPCION', 'RETENCION', 'DETRACCION']),
   rate: z.string().trim().regex(/^\d{1,3}(?:\.\d{1,4})?$/),
-  isActive: z.enum(['on', 'off']).transform(v => v === 'on').default('on'),
+  isActive: z.enum(['on', 'off']).default('on').transform(v => v === 'on'),
   appliesTo: z.string().optional(),
   exemptions: z.string().optional(),
   startDate: z.string().datetime(),

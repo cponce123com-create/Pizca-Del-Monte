@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2, ShoppingBag, Heart, Share2, Truck, RotateCcw, Star, Minus, Plus, ChevronLeft, ChevronRight, X, MapPin, Clock, Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DemoProductImage } from '@/components/products/demo-product-image';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { useToast } from '@/hooks/use-toast';
 import { addDemoCartItem } from '@/lib/demo-cart';
 

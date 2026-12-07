@@ -43,52 +43,9 @@ export async function DELETE(
       return NextResponse.json({ error: 'Solo se pueden anular documentos aceptados por SUNAT' }, { status: 400 });
     }
 
-    // TODO: En producción, llamar a NubeFact para anular el documento
-    // const nubefact = new NubeFactClient({...});
-    // await nubefact.voidDocument(document.series, document.number, ...);
-
-    // Marcar como anulado localmente
-    const updated = await prisma.document.update({
-      where: { id },
-      data: {
-        sunatStatus: 'ANULADO',
-        voidedAt: new Date(),
-        voidReason: reason,
-        metadata: {
-          ...(document.metadata as any),
-          voidReason: reason,
-          voidedBy: admin.id,
-        },
-      },
-    });
-
-    // Actualizar orden
-    if (document.orderId) {
-      await prisma.order.update({
-        where: { id: document.orderId },
-        data: {
-          documentSunatStatus: 'ANULADO',
-        },
-      });
-    }
-
-    // Log de auditoría
-    await prisma.auditLog.create({
-      data: {
-        userId: admin.id,
-        action: 'VOID',
-        entityType: 'Document',
-        entityId: id,
-        oldData: { sunatStatus: document.sunatStatus },
-        newData: { sunatStatus: 'ANULADO', voidReason: reason },
-      },
-    });
-
     return NextResponse.json({
-      success: true,
-      document: updated,
-      message: 'Documento anulado localmente. Recuerde enviar la anulación a SUNAT vía NubeFact.',
-    });
+      error: 'La anulación requiere integración activa con NubeFact; no se modificó el documento.',
+    }, { status: 501 });
   } catch (error) {
     console.error('Error voiding document:', error);
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });

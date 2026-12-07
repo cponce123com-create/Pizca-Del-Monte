@@ -2,7 +2,7 @@ import { demoProducts } from '../../../../web/src/lib/demo-products';
 import { demoRecipes } from '../../../../web/src/lib/demo-recipes';
 
 export const moduleNames = {
-  products: 'Productos', categories: 'Categorías', customers: 'Clientes', orders: 'Pedidos',
+  products: 'Productos', bundles: 'Paquetes', categories: 'Categorías', customers: 'Clientes', orders: 'Pedidos',
   inventory: 'Inventario', shipments: 'Envíos', receipts: 'Comprobantes', ledger: 'Contabilidad',
   recipes: 'Recetas', pages: 'Páginas', labels: 'Etiquetas', users: 'Usuarios', settings: 'Ajustes',
   audit: 'Auditoría',
@@ -18,6 +18,12 @@ export const fields: Record<Module, Field[]> = {
     { key: 'name', label: 'Nombre' }, { key: 'sku', label: 'SKU' }, { key: 'slug', label: 'Identificador de URL' },
     { key: 'category', label: 'Categoría', relation: 'categories' }, { key: 'price', label: 'Precio (S/)', type: 'number' },
     { key: 'description', label: 'Descripción', type: 'textarea' }, { key: 'status', label: 'Estado', options: ['Activo', 'Borrador', 'Archivado'] },
+  ],
+  bundles: [
+    { key: 'name', label: 'Nombre del paquete' }, { key: 'sku', label: 'SKU del paquete' },
+    { key: 'slug', label: 'Identificador de URL' }, { key: 'price', label: 'Precio del paquete (S/)', type: 'number' },
+    { key: 'components', label: 'Productos incluidos (SKU:cantidad por línea)', type: 'textarea' },
+    { key: 'status', label: 'Estado', options: ['Activo', 'Borrador', 'Archivado'] },
   ],
   categories: [{ key: 'name', label: 'Nombre' }, { key: 'description', label: 'Descripción', type: 'textarea', optional: true }],
   customers: [
@@ -74,6 +80,10 @@ export function initialDemo(): DemoStore {
       id: product.id, name: product.name, sku: product.sku, slug: product.slug, category: product.categories[0].id,
       price: String(product.basePrice), description: product.description, status: 'Activo',
     })),
+    bundles: [
+      { id: 'demo-bundle-cocina', name: 'Pack Cocina Criolla', sku: 'PACK-CRIOLLA', slug: 'pack-cocina-criolla', price: '45', components: 'DEMO-001:1\nDEMO-002:1\nDEMO-005:1', status: 'Activo' },
+      { id: 'demo-bundle-parrilla', name: 'Pack Parrillero', sku: 'PACK-PARRILLA', slug: 'pack-parrillero', price: '59', components: 'DEMO-002:1\nDEMO-007:1\nDEMO-031:1', status: 'Borrador' },
+    ],
     categories: Array.from(categories.values(), category => ({ id: category.id, name: category.name, description: '' })),
     customers: [], orders: [], shipments: [], receipts: [], ledger: [], pages: [], labels: [], audit: [],
     inventory: demoProducts.map(product => ({ id: product.id, product: product.id, quantity: String(product.availableQty), reason: 'Catálogo demo' })),
@@ -117,7 +127,7 @@ export function saveRecord(store: DemoStore, module: Module, draft: RecordData, 
   }
 
   const uniqueField: Partial<Record<Module, string[]>> = {
-    products: ['sku', 'slug'], recipes: ['slug'], pages: ['slug'], orders: ['name'],
+    products: ['sku', 'slug'], bundles: ['sku', 'slug'], recipes: ['slug'], pages: ['slug'], orders: ['name'],
     receipts: ['name', 'order'], shipments: ['order', 'tracking'], users: ['email'], customers: ['email'], inventory: ['product'],
   };
   if (uniqueField[module]?.some(key => store[module].some(item => item.id !== row.id && item[key].toLowerCase() === row[key].toLowerCase()))) {
@@ -125,6 +135,21 @@ export function saveRecord(store: DemoStore, module: Module, draft: RecordData, 
   }
 
   if (module === 'inventory' && !Number.isSafeInteger(Number(row.quantity))) throw Error('Las existencias deben ser enteras.');
+  if (module === 'bundles') {
+    const components = row.components.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (components.length < 2) throw Error('Un paquete debe incluir al menos dos productos.');
+    const seen = new Set<string>();
+    row.components = components.map(line => {
+      const match = line.match(/^([A-Za-z0-9_-]{2,80}):(\d{1,4})$/);
+      if (!match || Number(match[2]) < 1) throw Error('Usa una línea por producto con el formato SKU:cantidad.');
+      const sku = match[1].toUpperCase();
+      const product = store.products.find(item => item.sku.toUpperCase() === sku);
+      if (!product) throw Error(`No existe el producto con SKU ${sku}.`);
+      if (seen.has(product.id)) throw Error(`El SKU ${sku} está repetido en el paquete.`);
+      seen.add(product.id);
+      return `${product.sku}:${Number(match[2])}`;
+    }).join('\n');
+  }
   if (module === 'labels' && (!Number.isInteger(Number(row.copies)) || Number(row.copies) < 1 || Number(row.copies) > 48)) {
     throw Error('Puedes imprimir entre 1 y 48 copias por hoja.');
   }

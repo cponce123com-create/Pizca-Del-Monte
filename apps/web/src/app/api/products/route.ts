@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
 import { z } from 'zod';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { isDemoMode } from '@/lib/demo-mode';
 import { listDemoProducts } from '@/lib/demo-products';
 import type { Prisma } from '@prisma/client';
@@ -69,7 +69,8 @@ export async function GET(request: NextRequest) {
     }
 
     if (inStock) {
-      where.AND = [...(where.AND || []), { OR: [
+      const existingClauses = Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : [];
+      where.AND = [...existingClauses, { OR: [
         { trackInventory: false },
         { inventory: { is: { availableQty: { gt: 0 } } } },
       ] }];
@@ -136,42 +137,42 @@ export async function GET(request: NextRequest) {
       shortDescription: product.shortDescription,
       description: product.description,
       type: product.type,
-      basePrice: product.basePrice.toNumber(),
-      compareAtPrice: product.compareAtPrice?.toNumber() || null,
+      basePrice: Number(product.basePrice),
+      compareAtPrice: product.compareAtPrice == null ? null : Number(product.compareAtPrice),
       formattedPrice: formatPEN(product.basePrice),
       formattedCompareAtPrice: product.compareAtPrice ? formatPEN(product.compareAtPrice) : null,
-      discountPercent: product.compareAtPrice && product.compareAtPrice.gt(product.basePrice)
-        ? Math.round(product.compareAtPrice.minus(product.basePrice).div(product.compareAtPrice).mul(100).toNumber())
+      discountPercent: product.compareAtPrice && Number(product.compareAtPrice) > Number(product.basePrice)
+        ? Math.round((Number(product.compareAtPrice) - Number(product.basePrice)) / Number(product.compareAtPrice) * 100)
         : 0,
       brand: product.brand ? { id: product.brand.id, name: product.brand.name, slug: product.brand.slug } : null,
-      categories: product.categories.map((c) => ({
+      categories: (product.categories ?? []).map((c) => ({
         id: c.category.id,
         name: c.category.name,
         slug: c.category.slug,
         isPrimary: c.isPrimary,
       })),
-      primaryImage: product.media[0] ? {
+      primaryImage: product.media?.[0] ? {
         url: product.media[0].url,
         alt: product.media[0].alt || product.name,
       } : null,
-      variants: product.variants.map((v) => ({
+      variants: (product.variants ?? []).map((v) => ({
         id: v.id,
         sku: v.sku,
         name: v.name,
-        price: v.price?.toNumber() || product.basePrice.toNumber(),
+        price: Number(v.price ?? product.basePrice),
         formattedPrice: formatPEN(v.price || product.basePrice),
-        weight: v.weight?.toNumber(),
+        weight: v.weight == null ? undefined : Number(v.weight),
         inStock: v.trackInventory ? (v.inventory?.availableQty || 0) > 0 : true,
         availableQty: v.inventory?.availableQty || 0,
         attributes: v.attributes.map((a) => ({
-          name: a.attribute.name,
-          value: a.attributeValue.value,
+          name: a.attribute?.name ?? '',
+          value: a.attributeValue?.value ?? '',
         })),
       })),
-      inStock: product.variants.length > 0
+      inStock: (product.variants ?? []).length > 0
         ? product.variants.some(v => !v.trackInventory || (v.inventory?.availableQty || 0) > 0)
         : (!product.trackInventory || (product.inventory?.availableQty || 0) > 0),
-      availableQty: product.variants.length > 0
+      availableQty: (product.variants ?? []).length > 0
         ? product.variants.reduce((total, v) => total + (v.inventory?.availableQty || 0), 0)
         : (product.inventory?.availableQty || 0),
       trackInventory: product.trackInventory,

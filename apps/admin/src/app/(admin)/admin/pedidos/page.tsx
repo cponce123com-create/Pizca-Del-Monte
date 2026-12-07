@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Search, ChevronDown, ChevronUp, Package, Truck, CreditCard, RefreshCw, Eye, MoreHorizontal, AlertCircle, CheckCircle, XCircle, Clock, DollarSign, FileText, Download, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,7 +53,7 @@ type Order = {
   documents: { id: string; type: string; series: string; number: number; sunatStatus: string | null; pdfUrl: string | null }[];
 };
 
-export default function PedidosPage({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; status?: string; paymentStatus?: string; dateFrom?: string; dateTo?: string }> }) {
+export default function PedidosPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -63,15 +64,15 @@ export default function PedidosPage({ searchParams }: { searchParams: Promise<{ 
   const [statusForm, setStatusForm] = useState({ status: '', note: '' });
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const search = params.search || '';
-  const status = params.status || '';
-  const paymentStatus = params.paymentStatus || '';
-  const dateFrom = params.dateFrom || '';
-  const dateTo = params.dateTo || '';
+  const urlParams = useSearchParams();
+  const page = Number(urlParams.get('page')) || 1;
+  const search = urlParams.get('search') || '';
+  const status = urlParams.get('status') || '';
+  const paymentStatus = urlParams.get('paymentStatus') || '';
+  const dateFrom = urlParams.get('dateFrom') || '';
+  const dateTo = urlParams.get('dateTo') || '';
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
       const searchParams = new URLSearchParams();
@@ -96,7 +97,7 @@ export default function PedidosPage({ searchParams }: { searchParams: Promise<{ 
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, status, paymentStatus, dateFrom, dateTo, sortConfig]);
 
   const handleSort = (key: string) => {
     setSortConfig(prev => ({ key, direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc' }));
@@ -204,6 +205,9 @@ export default function PedidosPage({ searchParams }: { searchParams: Promise<{ 
     return order.Customer?.documentNumber || '—';
   };
 
+  const SelectedStatusIcon = selectedOrder ? formatStatus(selectedOrder.status).icon : null;
+  useEffect(() => { void fetchOrders(); }, [fetchOrders]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -273,13 +277,13 @@ export default function PedidosPage({ searchParams }: { searchParams: Promise<{ 
           <TableHeader>
             <TableRow>
               <TableHead className="cursor-pointer" onClick={() => handleSort('orderNumber')}>
-                <div className="flex items-center gap-2">Número <getSortIcon key="orderNumber" /></div>
+                <div className="flex items-center gap-2">Número {getSortIcon("orderNumber")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('customerName')}>
-                <div className="flex items-center gap-2">Cliente <getSortIcon key="customerName" /></div>
+                <div className="flex items-center gap-2">Cliente {getSortIcon("customerName")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('createdAt')}>
-                <div className="flex items-center gap-2">Fecha <getSortIcon key="createdAt" /></div>
+                <div className="flex items-center gap-2">Fecha {getSortIcon("createdAt")}</div>
               </TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Estado Pedido</TableHead>
@@ -360,7 +364,8 @@ export default function PedidosPage({ searchParams }: { searchParams: Promise<{ 
                 );
               })
             )}
-          </TableBody        </Table>
+          </TableBody>
+        </Table>
       </div>
 
       {pagination.totalPages > 1 && (
@@ -382,7 +387,8 @@ export default function PedidosPage({ searchParams }: { searchParams: Promise<{ 
                 <DialogTitle className="flex items-center justify-between">
                   <span>Pedido {selectedOrder.orderNumber}</span>
                   <Badge variant={formatStatus(selectedOrder.status).variant}>
-                    <formatStatus(selectedOrder.status).icon className="h-3 w-3 mr-1" /> {formatStatus(selectedOrder.status).label}
+                    {SelectedStatusIcon && <SelectedStatusIcon className="mr-1 h-3 w-3" />}
+                    {formatStatus(selectedOrder.status).label}
                   </Badge>
                 </DialogTitle>
               </DialogHeader>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, Search, Filter, ChevronDown, ChevronUp, Trash2, Edit, ToggleLeft, ToggleRight, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -28,20 +29,20 @@ type Promotion = {
   _count: { products: number };
 };
 
-export default function PromocionesPage({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; status?: string; type?: string }> }) {
+export default function PromocionesPage() {
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'startDate', direction: 'desc' });
 
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const search = params.search || '';
-  const status = params.status || '';
-  const type = params.type || '';
+  const urlParams = useSearchParams();
+  const page = Number(urlParams.get('page')) || 1;
+  const search = urlParams.get('search') || '';
+  const status = urlParams.get('status') || '';
+  const type = urlParams.get('type') || '';
 
   // Fetch promotions on mount
-  const fetchPromotions = async () => {
+  const fetchPromotions = useCallback(async () => {
     setLoading(true);
     try {
       const searchParams = new URLSearchParams();
@@ -64,7 +65,7 @@ export default function PromocionesPage({ searchParams }: { searchParams: Promis
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, status, type, sortConfig]);
 
   // We'll use a client-side approach for now
   // In a real implementation, this would be a server component with direct DB access
@@ -98,6 +99,8 @@ export default function PromocionesPage({ searchParams }: { searchParams: Promis
     const num = typeof value === 'string' ? parseFloat(value) : value;
     return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(num);
   };
+
+  useEffect(() => { void fetchPromotions(); }, [fetchPromotions]);
 
   return (
     <div className="space-y-6">
@@ -175,28 +178,28 @@ export default function PromocionesPage({ searchParams }: { searchParams: Promis
             <TableRow>
               <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>
                 <div className="flex items-center gap-2">
-                  Nombre <getSortIcon key="name" />
+                  Nombre {getSortIcon("name")}
                 </div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('type')}>
                 <div className="flex items-center gap-2">
-                  Tipo <getSortIcon key="type" />
+                  Tipo {getSortIcon("type")}
                 </div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('value')}>
                 <div className="flex items-center gap-2">
-                  Valor <getSortIcon key="value" />
+                  Valor {getSortIcon("value")}
                 </div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('startDate')}>
                 <div className="flex items-center gap-2">
-                  Vigencia <getSortIcon key="startDate" />
+                  Vigencia {getSortIcon("startDate")}
                 </div>
               </TableHead>
               <TableHead>Ámbito</TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('usageCount')}>
                 <div className="flex items-center gap-2">
-                  Usos <getSortIcon key="usageCount" />
+                  Usos {getSortIcon("usageCount")}
                 </div>
               </TableHead>
               <TableHead>Estado</TableHead>

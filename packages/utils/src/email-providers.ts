@@ -55,7 +55,7 @@ export class ResendProvider implements EmailProvider {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json() as { message?: string; id?: string };
 
       if (!response.ok) {
         return {
@@ -249,7 +249,7 @@ export class SendGridProvider implements EmailProvider {
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = await response.json() as { errors?: Array<{ message?: string }> };
         return {
           success: false,
           error: data.errors?.[0]?.message || `SendGrid error: ${response.status}`,
@@ -331,7 +331,7 @@ export class MailgunProvider implements EmailProvider {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await response.json() as { message?: string; id?: string };
 
       if (!response.ok) {
         return {

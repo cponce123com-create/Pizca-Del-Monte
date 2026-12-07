@@ -29,7 +29,7 @@ jest.mock('@pizca/database', () => ({
 jest.mock('crypto', () => ({
   createHmac: jest.fn(() => ({
     update: jest.fn().mockReturnThis(),
-    digest: jest.fn().mockReturnValue('expected-signature'),
+    digest: jest.fn().mockReturnValue('a'.repeat(64)),
   })),
   timingSafeEqual: jest.fn().mockReturnValue(true),
 }));
@@ -109,7 +109,7 @@ describe('NubeFact Webhook Handler', () => {
       sunatStatus: 'ACEPTADO',
     });
 
-    const req = createRequest(validPayload, 'expected-signature');
+    const req = createRequest(validPayload, 'a'.repeat(64));
     const response = await POST(req);
     const data = await response.json();
 
@@ -157,7 +157,7 @@ describe('NubeFact Webhook Handler', () => {
       sunatStatus: 'RECHAZADO',
     });
 
-    const req = createRequest(rejectedPayload, 'expected-signature');
+    const req = createRequest(rejectedPayload, 'a'.repeat(64));
     const response = await POST(req);
     const data = await response.json();
 
@@ -190,7 +190,7 @@ describe('NubeFact Webhook Handler', () => {
       sunatStatus: 'ANULADO',
     });
 
-    const req = createRequest(voidedPayload, 'expected-signature');
+    const req = createRequest(voidedPayload, 'a'.repeat(64));
     const response = await POST(req);
     const data = await response.json();
 
@@ -210,7 +210,7 @@ describe('NubeFact Webhook Handler', () => {
     const { timingSafeEqual } = require('crypto');
     timingSafeEqual.mockReturnValueOnce(false);
 
-    const req = createRequest(validPayload, 'invalid-signature');
+    const req = createRequest(validPayload, 'b'.repeat(64));
     const response = await POST(req);
     const data = await response.json();
 
@@ -227,7 +227,7 @@ describe('NubeFact Webhook Handler', () => {
     expect(data.error).toBe('Firma requerida');
   });
 
-  it('should process webhook without secret configured (with warning)', async () => {
+  it('should reject webhook when secret is not configured', async () => {
     delete process.env.NUBEFACT_WEBHOOK_SECRET;
 
     (prisma.document.update as jest.Mock).mockResolvedValue({
@@ -239,14 +239,14 @@ describe('NubeFact Webhook Handler', () => {
     const response = await POST(req);
     const data = await response.json();
 
-    expect(response.status).toBe(200);
-    expect(data.success).toBe(true);
+    expect(response.status).toBe(503);
+    expect(data.error).toBe('Webhook no configurado');
   });
 
   it('should handle missing document gracefully', async () => {
     (prisma.document.findFirst as jest.Mock).mockResolvedValue(null);
 
-    const req = createRequest(validPayload, 'expected-signature');
+    const req = createRequest(validPayload, 'a'.repeat(64));
     const response = await POST(req);
     const data = await response.json();
 
@@ -263,7 +263,7 @@ describe('NubeFact Webhook Handler', () => {
       },
     };
 
-    const req = createRequest(unknownTypePayload, 'expected-signature');
+    const req = createRequest(unknownTypePayload, 'a'.repeat(64));
     const response = await POST(req);
     const data = await response.json();
 

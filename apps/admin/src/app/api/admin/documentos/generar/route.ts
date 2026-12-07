@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
+import { Prisma } from '@prisma/client';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { z } from 'zod';
 import { NubeFactClient, buildNubeFactItem, buildAddressString, SunatDocumentType, SunatComprobanteType } from '@pizca/utils';
@@ -58,26 +59,28 @@ export async function POST(request: NextRequest) {
       where: { group: { in: ['general', 'tax', 'billing'] } },
     });
     const settingsMap = Object.fromEntries(storeSettings.map(s => [s.key, s.value]));
+    const settingText = (key: string, fallback: string) => {
+      const value = settingsMap[key];
+      return typeof value === 'string' || typeof value === 'number' ? String(value) : fallback;
+    };
 
-    const companyRuc = settingsMap.company_ruc || process.env.SUNAT_RUC || '20123456789';
-    const companyName = settingsMap.store_name || 'Pizca del Monte SAC';
-    const companyAddress = settingsMap.company_address || 'Av. Principal 123, Lima, Perú';
-    const companyUbigeo = settingsMap.company_ubigeo || '150101';
-    const igvRate = parseFloat(settingsMap.igv_rate || '18');
+    const companyRuc = settingText('company_ruc', process.env.SUNAT_RUC || '20123456789');
+    const companyAddress = settingText('company_address', 'Av. Principal 123, Lima, Perú');
+    const companyUbigeo = settingText('company_ubigeo', '150101');
+    const igvRate = Number(settingText('igv_rate', '18')) || 18;
 
     // Determinar tipo de documento
-    const customer = order.Customer || order.user;
+    const customer = order.Customer;
+    const customerDocumentType = customer?.documentType;
+    const customerDocumentNumber = customer?.documentNumber;
     const billingAddress = order.billingAddressRel;
     const shippingAddress = order.shippingAddressRel;
 
-    const receptorDocType = billingAddress
-      ? (billingAddress.documentType === 'RUC' ? SunatDocumentType.RUC : SunatDocumentType.DNI)
-      : (customer?.documentType === 'RUC' ? SunatDocumentType.RUC : SunatDocumentType.DNI);
+    const receptorDocType = customerDocumentType === 'RUC' ? SunatDocumentType.RUC : SunatDocumentType.DNI;
 
-    const receptorDocNumber = billingAddress?.documentNumber || customer?.documentNumber || '00000000';
-    const receptorName = billingAddress
-      ? `${billingAddress.firstName} ${billingAddress.lastName}`.trim()
-      : customer?.name || 'Cliente Sin Identificar';
+    const receptorDocNumber = customerDocumentNumber || '00000000';
+    const receptorName = customer?.businessName || [customer?.firstName, customer?.lastName].filter(Boolean).join(' ') ||
+      [billingAddress?.firstName, billingAddress?.lastName].filter(Boolean).join(' ') || order.user?.name || 'Cliente Sin Identificar';
 
     const isRuc = receptorDocType === SunatDocumentType.RUC && receptorDocNumber.length === 11;
     const comprobanteType = isRuc ? SunatComprobanteType.FACTURA : SunatComprobanteType.BOLETA;
@@ -97,22 +100,22 @@ export async function POST(request: NextRequest) {
     const receptorAddress = billingAddress
       ? buildAddressString({
           addressLine1: billingAddress.addressLine1,
-          addressLine2: billingAddress.addressLine2,
-          neighborhood: billingAddress.neighborhood,
-          district: billingAddress.district,
-          province: billingAddress.province,
-          department: billingAddress.department,
-          postalCode: billingAddress.postalCode,
+          addressLine2: billingAddress.addressLine2 || undefined,
+          neighborhood: billingAddress.neighborhood || undefined,
+          district: billingAddress.district || '',
+          province: billingAddress.province || '',
+          department: billingAddress.department || '',
+          postalCode: billingAddress.postalCode || undefined,
         })
       : shippingAddress
         ? buildAddressString({
             addressLine1: shippingAddress.addressLine1,
-            addressLine2: shippingAddress.addressLine2,
-            neighborhood: shippingAddress.neighborhood,
-            district: shippingAddress.district,
-            province: shippingAddress.province,
-            department: shippingAddress.department,
-            postalCode: shippingAddress.postalCode,
+            addressLine2: shippingAddress.addressLine2 || undefined,
+            neighborhood: shippingAddress.neighborhood || undefined,
+            district: shippingAddress.district || '',
+            province: shippingAddress.province || '',
+            department: shippingAddress.department || '',
+            postalCode: shippingAddress.postalCode || undefined,
           })
         : companyAddress;
 
@@ -143,7 +146,7 @@ export async function POST(request: NextRequest) {
       tipo_de_comprobante: comprobanteType,
       serie: seriesPrefix,
       numero: nextNumber,
-      sunat_transaction: 1,
+      sunat_transaction: 1 as const,
       tipo_documento_emisor: SunatDocumentType.RUC,
       numero_documento_emisor: companyRuc,
       tipo_documento_receptor: receptorDocType,
@@ -154,9 +157,9 @@ export async function POST(request: NextRequest) {
       departamento_receptor: billingAddress?.department || shippingAddress?.department,
       provincia_receptor: billingAddress?.province || shippingAddress?.province,
       distrito_receptor: billingAddress?.district || shippingAddress?.district,
-      email_receptor: billingAddress?.phone || customer?.email,
+      email_receptor: customer?.email || order.user?.email || order.guestEmail || undefined,
       fecha_emision: new Date().toISOString().split('T')[0],
-      tipo_moneda: 'PEN',
+      tipo_moneda: 'PEN' as const,
       porc_igv: igvRate,
       items,
       total_gravadas: subtotal - discount,
@@ -169,7 +172,7 @@ export async function POST(request: NextRequest) {
       total_otros_tributos: 0,
       total,
       forma_pago: {
-        forma_pago: order.paidAmount.gte(order.total) ? 'Contado' : 'Credito',
+        forma_pago: (order.paidAmount.gte(order.total) ? 'Contado' : 'Credito') as 'Contado' | 'Credito',
       },
     };
 
@@ -197,7 +200,7 @@ export async function POST(request: NextRequest) {
           series: seriesPrefix,
           number: nextNumber,
           sunatStatus: 'ERROR',
-          sunatResponse: result,
+          sunatResponse: JSON.parse(JSON.stringify(result)) as Prisma.InputJsonValue,
           metadata: { error: result.mensaje, errors: result.errors },
         },
       });
@@ -225,7 +228,7 @@ export async function POST(request: NextRequest) {
         pdfUrl: result.pdf_url,
         signedAt: new Date(),
         metadata: {
-          nubefactResponse: result,
+          nubefactResponse: JSON.parse(JSON.stringify(result)) as Prisma.InputJsonValue,
           comprobanteType,
           receptorDocType,
           receptorDocNumber,

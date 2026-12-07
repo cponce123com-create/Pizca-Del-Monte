@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Search, ChevronDown, ChevronUp, FileText, Download, Mail, AlertCircle, CheckCircle, XCircle, Clock, Archive } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,7 +43,7 @@ type Complaint = {
   updatedAt: string;
 };
 
-export default function ReclamosPage({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; status?: string; type?: string; dateFrom?: string; dateTo?: string }> }) {
+export default function ReclamosPage() {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -51,15 +52,15 @@ export default function ReclamosPage({ searchParams }: { searchParams: Promise<{
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [responseForm, setResponseForm] = useState({ response: '', status: 'EN_TRAMITE', resolutionCode: '', followUpRequired: false, followUpDate: '' });
 
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const search = params.search || '';
-  const status = params.status || '';
-  const type = params.type || '';
-  const dateFrom = params.dateFrom || '';
-  const dateTo = params.dateTo || '';
+  const urlParams = useSearchParams();
+  const page = Number(urlParams.get('page')) || 1;
+  const search = urlParams.get('search') || '';
+  const status = urlParams.get('status') || '';
+  const type = urlParams.get('type') || '';
+  const dateFrom = urlParams.get('dateFrom') || '';
+  const dateTo = urlParams.get('dateTo') || '';
 
-  const fetchComplaints = async () => {
+  const fetchComplaints = useCallback(async () => {
     setLoading(true);
     try {
       const searchParams = new URLSearchParams();
@@ -84,7 +85,7 @@ export default function ReclamosPage({ searchParams }: { searchParams: Promise<{
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, status, type, dateFrom, dateTo, sortConfig]);
 
   const handleSort = (key: string) => {
     setSortConfig(prev => ({ key, direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc' }));
@@ -130,7 +131,7 @@ export default function ReclamosPage({ searchParams }: { searchParams: Promise<{
       const formData = new FormData();
       formData.append('id', selectedComplaint.id);
       Object.entries(responseForm).forEach(([key, value]) => {
-        if (value !== '' && value !== null && value !== undefined) formData.append(key, value);
+        if (value !== '' && value !== null && value !== undefined) formData.append(key, String(value));
       });
 
       const res = await fetch('/admin/reclamos/respond', { method: 'POST', body: formData });
@@ -165,6 +166,8 @@ export default function ReclamosPage({ searchParams }: { searchParams: Promise<{
       link.click();
     }
   };
+
+  useEffect(() => { void fetchComplaints(); }, [fetchComplaints]);
 
   return (
     <div className="space-y-6">
@@ -231,20 +234,20 @@ export default function ReclamosPage({ searchParams }: { searchParams: Promise<{
           <TableHeader>
             <TableRow>
               <TableHead className="cursor-pointer" onClick={() => handleSort('entryNumber')}>
-                <div className="flex items-center gap-2">Número <getSortIcon key="entryNumber" /></div>
+                <div className="flex items-center gap-2">Número {getSortIcon("entryNumber")}</div>
               </TableHead>
               <TableHead>Tipo</TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('documentNumber')}>
-                <div className="flex items-center gap-2">Documento <getSortIcon key="documentNumber" /></div>
+                <div className="flex items-center gap-2">Documento {getSortIcon("documentNumber")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('firstName')}>
-                <div className="flex items-center gap-2">Consumidor <getSortIcon key="firstName" /></div>
+                <div className="flex items-center gap-2">Consumidor {getSortIcon("firstName")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('subject')}>
-                <div className="flex items-center gap-2">Asunto <getSortIcon key="subject" /></div>
+                <div className="flex items-center gap-2">Asunto {getSortIcon("subject")}</div>
               </TableHead>
               <TableHead className="cursor-pointer" onClick={() => handleSort('createdAt')}>
-                <div className="flex items-center gap-2">Fecha <getSortIcon key="createdAt" /></div>
+                <div className="flex items-center gap-2">Fecha {getSortIcon("createdAt")}</div>
               </TableHead>
               <TableHead>Monto</TableHead>
               <TableHead>Estado</TableHead>

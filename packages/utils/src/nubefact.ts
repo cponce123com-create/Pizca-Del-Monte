@@ -180,7 +180,7 @@ export class NubeFactClient {
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      const data = await response.json() as NubeFactResponse;
 
       if (!response.ok) {
         return {

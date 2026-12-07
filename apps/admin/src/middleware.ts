@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 
 export function middleware(request?: NextRequest) {
   const pathname = request?.nextUrl.pathname;
+  if (pathname === '/api/health') return NextResponse.next();
   if (isAdminDemo() && pathname) {
     if (pathname === '/login' || pathname === '/demo') return NextResponse.next();
     return NextResponse.redirect(new URL('/login', request.url));

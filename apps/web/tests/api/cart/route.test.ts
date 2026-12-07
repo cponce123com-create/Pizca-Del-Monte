@@ -1,7 +1,7 @@
 import { GET, POST, PATCH, DELETE } from '@/app/api/cart/route';
 import { prisma } from '@pizca/database';
 import { auth } from '@/lib/auth/config';
-import { mockCart, mockProducts, resetMocks } from '@/tests/setup';
+import { mockCart, mockProducts, resetMocks, testCartItemId, testVariantId } from '../../setup';
 
 // Mock NextRequest
 function createMockRequest(method: string, body?: any, headers?: Record<string, string>) {
@@ -80,7 +80,7 @@ describe('/api/cart', () => {
         .mockResolvedValueOnce(mockCart);
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('POST', { variantId: 'var_test_1', quantity: 1 });
+      const request = createMockRequest('POST', { variantId: testVariantId, quantity: 1 });
       const response = await POST(request);
 
       expect(response.status).toBe(201);
@@ -103,7 +103,7 @@ describe('/api/cart', () => {
       jest.mocked(prisma.productVariant.findUnique).mockResolvedValue(null);
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('POST', { variantId: 'var_nonexistent', quantity: 1 });
+      const request = createMockRequest('POST', { variantId: `c${'n'.repeat(24)}`, quantity: 1 });
       const response = await POST(request);
 
       expect(response.status).toBe(404);
@@ -121,7 +121,7 @@ describe('/api/cart', () => {
       });
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('POST', { variantId: 'var_test_1', quantity: 5 });
+      const request = createMockRequest('POST', { variantId: testVariantId, quantity: 5 });
       const response = await POST(request);
 
       expect(response.status).toBe(400);
@@ -132,35 +132,35 @@ describe('/api/cart', () => {
 
   describe('PATCH', () => {
     it('updates item quantity', async () => {
-      const cartWithItems = { ...mockCart, items: [{ ...mockCart.items[0], id: 'item_test_1' }] };
+      const cartWithItems = { ...mockCart, items: [{ ...mockCart.items[0], id: testCartItemId }] };
       jest.mocked(prisma.cart.findUnique).mockResolvedValue(cartWithItems);
       jest.mocked(prisma.cartItem.update).mockResolvedValue({});
       jest.mocked(prisma.cart.findUnique).mockResolvedValueOnce(cartWithItems).mockResolvedValueOnce(cartWithItems);
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('PATCH', { itemId: 'item_test_1', quantity: 3 });
+      const request = createMockRequest('PATCH', { itemId: testCartItemId, quantity: 3 });
       const response = await PATCH(request);
 
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(prisma.cartItem.update).toHaveBeenCalledWith({
-        where: { id: 'item_test_1' },
+        where: { id: testCartItemId },
         data: { quantity: 3 },
       });
     });
 
     it('deletes item when quantity is 0', async () => {
-      const cartWithItems = { ...mockCart, items: [{ ...mockCart.items[0], id: 'item_test_1' }] };
+      const cartWithItems = { ...mockCart, items: [{ ...mockCart.items[0], id: testCartItemId }] };
       jest.mocked(prisma.cart.findUnique).mockResolvedValue(cartWithItems);
       jest.mocked(prisma.cartItem.delete).mockResolvedValue({});
       jest.mocked(prisma.cart.findUnique).mockResolvedValueOnce(cartWithItems).mockResolvedValueOnce({ ...cartWithItems, items: [] });
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('PATCH', { itemId: 'item_test_1', quantity: 0 });
+      const request = createMockRequest('PATCH', { itemId: testCartItemId, quantity: 0 });
       const response = await PATCH(request);
 
       expect(response.status).toBe(200);
-      expect(prisma.cartItem.delete).toHaveBeenCalledWith({ where: { id: 'item_test_1' } });
+      expect(prisma.cartItem.delete).toHaveBeenCalledWith({ where: { id: testCartItemId } });
     });
 
     it('returns 400 for invalid item ID', async () => {
@@ -175,17 +175,17 @@ describe('/api/cart', () => {
 
   describe('DELETE', () => {
     it('removes specific item from cart', async () => {
-      const cartWithItems = { ...mockCart, items: [{ ...mockCart.items[0], id: 'item_test_1' }] };
+      const cartWithItems = { ...mockCart, items: [{ ...mockCart.items[0], id: testCartItemId }] };
       jest.mocked(prisma.cart.findUnique).mockResolvedValue(cartWithItems);
       jest.mocked(prisma.cartItem.delete).mockResolvedValue({});
       jest.mocked(prisma.cart.findUnique).mockResolvedValueOnce(cartWithItems).mockResolvedValueOnce({ ...cartWithItems, items: [] });
       jest.mocked(auth).mockResolvedValue({ user: { id: 'user_test_123' } });
 
-      const request = createMockRequest('DELETE', { itemId: 'item_test_1' });
+      const request = createMockRequest('DELETE', { itemId: testCartItemId });
       const response = await DELETE(request);
 
       expect(response.status).toBe(200);
-      expect(prisma.cartItem.delete).toHaveBeenCalledWith({ where: { id: 'item_test_1' } });
+      expect(prisma.cartItem.delete).toHaveBeenCalledWith({ where: { id: testCartItemId } });
     });
 
     it('clears entire cart when no itemId provided', async () => {

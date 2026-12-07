@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { isDemoMode } from '@/lib/demo-mode';
 import { demoProducts } from '@/lib/demo-products';
 

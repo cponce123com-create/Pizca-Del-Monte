@@ -1,4 +1,4 @@
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@pizca/utils/src/currency';
 
 const categories = [
   { slug: 'especias', name: 'Especias' },

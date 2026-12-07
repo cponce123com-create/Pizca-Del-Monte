@@ -1,20 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@pizca/database';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth/config';
+import { auth } from '@/lib/auth/config';
 import { z } from 'zod';
 
 const querySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(10),
-  status: z.string().optional(),
+  status: z.enum(['PENDING_PAYMENT', 'PAYMENT_CONFIRMED', 'PREPARING', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED', 'PARTIALLY_REFUNDED', 'ON_HOLD', 'DISPUTED']).optional(),
   dateFrom: z.string().datetime().optional(),
   dateTo: z.string().datetime().optional(),
 });
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
 
     if (!session?.user) {
       return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
@@ -56,13 +55,12 @@ export async function GET(request: NextRequest) {
             select: {
               id: true,
               name: true,
-              slug: true,
               quantity: true,
               unitPrice: true,
               total: true,
               variantName: true,
-              imageUrl: true,
               productId: true,
+              product: { select: { slug: true, media: { where: { isPrimary: true }, take: 1, select: { url: true } } } },
             },
           },
           documents: {
@@ -118,11 +116,17 @@ export async function GET(request: NextRequest) {
         shippedAt: o.shippedAt?.toISOString() || null,
         deliveredAt: o.deliveredAt?.toISOString() || null,
         items: o.items.map(i => ({
-          ...i,
+          id: i.id,
+          name: i.name,
+          slug: i.product.slug,
+          quantity: i.quantity,
+          variantName: i.variantName,
+          imageUrl: i.product.media[0]?.url ?? null,
+          productId: i.productId,
           unitPrice: Number(i.unitPrice),
           total: Number(i.total),
         })),
-        documents: o.documents,
+        documents: o.documents.map(document => ({ ...document, sunatStatus: document.sunatStatus ?? 'PENDIENTE' })),
         shipments: o.shipments,
       })),
       page,

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { prisma } from '@pizca/database';
 import { z } from 'zod';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 
 const addItemSchema = z.object({
   variantId: z.string().cuid('ID de variante inválido'),
@@ -112,8 +112,9 @@ function formatCartResponse(cart: CartWithItems) {
     const variant = item.variant;
     if (!variant) throw new Error('Producto del carrito no disponible');
     const product = item.product;
-    const unitPrice = variant.price?.toNumber() ?? product.basePrice.toNumber();
-    const compareAtPrice = variant.compareAtPrice?.toNumber() || product.compareAtPrice?.toNumber() || null;
+    const unitPrice = Number(variant.price ?? product.basePrice);
+    const compareAtPriceValue = variant.compareAtPrice ?? product.compareAtPrice;
+    const compareAtPrice = compareAtPriceValue == null ? null : Number(compareAtPriceValue);
     const subtotal = unitPrice * item.quantity;
 
     return {
@@ -132,7 +133,7 @@ function formatCartResponse(cart: CartWithItems) {
       discountPercent: compareAtPrice && compareAtPrice > unitPrice
         ? Math.round((compareAtPrice - unitPrice) / compareAtPrice * 100)
         : 0,
-      weight: variant.weight?.toNumber() || product.weight?.toNumber(),
+      weight: variant.weight == null ? (product.weight == null ? undefined : Number(product.weight)) : Number(variant.weight),
       inStock: !variant.trackInventory || (variant.inventory?.availableQty || 0) >= item.quantity,
       availableQty: variant.inventory?.availableQty || 0,
       maxQty: variant.trackInventory ? (variant.inventory?.availableQty ?? 0) : 99,

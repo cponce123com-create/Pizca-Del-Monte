@@ -2,9 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { prisma } from '@pizca/database';
 import { z } from 'zod';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/format';
 import { Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
+import { areSalesEnabled } from '@/lib/sales-mode';
+
+function salesUnavailable() {
+  return NextResponse.json(
+    { error: 'Las compras todavía no están habilitadas.' },
+    { status: 503, headers: { 'Cache-Control': 'no-store' } },
+  );
+}
 
 // ============================================
 // TIPOS Y ESQUEMAS
@@ -44,7 +52,8 @@ const createOrderSchema = z.object({
     district: z.string().min(1),
   }).optional(),
   paymentMethod: z.enum(['MERCADO_PAGO', 'YAPE', 'PLIN', 'BANK_TRANSFER', 'CASH_ON_DELIVERY']),
-  shippingMethodId: z.string().cuid(),
+  // The client submits the server-issued carrier-zone-rate composite ID.
+  shippingMethodId: z.string().trim().min(1).max(300),
   couponCode: z.string().trim().toUpperCase().optional(),
   useSavedAddress: z.boolean().default(false),
   savedShippingAddressId: z.string().cuid().optional(),
@@ -60,6 +69,7 @@ const cartInclude = {
           brand: true,
           media: { where: { isPrimary: true }, take: 1 },
           inventory: true,
+          categories: { select: { categoryId: true } },
         },
       },
       variant: {
@@ -170,7 +180,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
   const totalWeight = cart.items.reduce((sum, item) => {
     const variant = item.variant;
     const product = item.product;
-    const weight = variant?.weight?.toNumber() ?? product.weight?.toNumber() ?? 0;
+    const weight = variant?.weight == null ? Number(product.weight ?? 0) : Number(variant.weight);
     return sum + weight * item.quantity;
   }, 0);
 
@@ -184,7 +194,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
           rates: { where: { isActive: true } },
         },
       },
-      shippingRules: { where: { isActive: true } },
+      ShippingRule: { where: { isActive: true } },
     },
     orderBy: { priority: 'asc' },
   });
@@ -194,7 +204,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
   for (const carrier of carriers) {
     for (const zone of carrier.shippingZones) {
       // Verificar si la zona aplica a la dirección
-      const matchesCountry = zone.countries.includes('PE');
+      const matchesCountry = (zone.countries ?? ['PE']).includes('PE');
       const matchesRegion = zone.regions.length === 0 || zone.regions.includes(shippingAddress.department);
       const matchesProvince = zone.provinces.length === 0 || zone.provinces.includes(shippingAddress.province);
       const matchesDistrict = zone.districts.length === 0 || zone.districts.includes(shippingAddress.district);
@@ -204,8 +214,8 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
 
       for (const rate of zone.rates) {
         // Verificar peso
-        if (totalWeight < rate.minWeight.toNumber()) continue;
-        if (rate.maxWeight && totalWeight > rate.maxWeight.toNumber()) continue;
+        if (totalWeight < Number(rate.minWeight)) continue;
+        if (rate.maxWeight != null && totalWeight > Number(rate.maxWeight)) continue;
 
         // Verificar reglas de envío específico por producto/variante/categoría
         let applicable = true;
@@ -213,7 +223,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
         let fixedPrice: Decimal | null = null;
         let freeShipping = false;
 
-        for (const rule of carrier.shippingRules) {
+        for (const rule of carrier.ShippingRule ?? []) {
           const productMatches = cart.items.some(item => {
             if (rule.productId && item.productId !== rule.productId) return false;
             if (rule.variantId && item.variantId !== rule.variantId) return false;
@@ -227,7 +237,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
             applicable = true;
             if (rule.freeShipping) freeShipping = true;
             if (rule.fixedPrice) fixedPrice = rule.fixedPrice;
-            if (rule.multiplier && rule.multiplier.gt(0)) multiplier = rule.multiplier;
+            if (rule.multiplier && Number(rule.multiplier) > 0) multiplier = new Decimal(rule.multiplier.toString());
             if (rule.minQty) {
               const totalQty = cart.items
                 .filter(i => !rule.productId || i.productId === rule.productId)
@@ -247,7 +257,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
 
         const baseCost = freeShipping
           ? new Decimal(0)
-          : fixedPrice ?? rate.basePrice.add(rate.pricePerKg.mul(totalWeight)).mul(multiplier);
+          : fixedPrice ?? new Decimal(rate.basePrice.toString()).add(new Decimal(rate.pricePerKg?.toString() ?? '0').mul(totalWeight)).mul(multiplier);
 
         methods.push({
           id: `${carrier.id}-${zone.id}-${rate.id}`,
@@ -257,9 +267,9 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
           zoneName: zone.name,
           name: rate.name,
           basePrice: baseCost.toNumber(),
-          pricePerKg: rate.pricePerKg.toNumber(),
+          pricePerKg: Number(rate.pricePerKg ?? 0),
           estimatedDays: `${rate.estimatedDays} día${rate.estimatedDays > 1 ? 's' : ''}`,
-          freeShippingThreshold: rate.minOrderAmount?.toNumber() ?? null,
+          freeShippingThreshold: rate.minOrderAmount == null ? null : Number(rate.minOrderAmount),
         });
       }
     }
@@ -272,7 +282,7 @@ async function getShippingMethods(cart: CartWithItems, shippingAddress: { depart
 async function getSavedAddresses(userId: string): Promise<SavedAddress[]> {
   const addresses = await prisma.address.findMany({
     where: { userId },
-    orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
+    orderBy: [{ isDefault: 'desc' }, { id: 'asc' }],
   });
 
   return addresses.map(a => ({
@@ -292,8 +302,8 @@ async function getSavedAddresses(userId: string): Promise<SavedAddress[]> {
     country: a.country,
     phone: a.phone,
     instructions: a.instructions,
-    latitude: a.latitude?.toNumber() ?? null,
-    longitude: a.longitude?.toNumber() ?? null,
+    latitude: a.latitude == null ? null : Number(a.latitude),
+    longitude: a.longitude == null ? null : Number(a.longitude),
     ubigeo: a.ubigeo,
   }));
 }
@@ -302,7 +312,7 @@ async function validateAndCalculateCoupon(
   code: string,
   cart: CartWithItems,
   userId: string | null
-): Promise<{ discount: Decimal; coupon: typeof prisma.coupon.$inferSelect } | null> {
+) {
   const coupon = await prisma.coupon.findUnique({
     where: { code },
     include: {
@@ -317,7 +327,7 @@ async function validateAndCalculateCoupon(
   if (coupon.usageLimit && coupon.usageCount >= coupon.usageLimit) return null;
   if (coupon.perCustomerLimit && userId) {
     const userUsage = await prisma.order.count({
-      where: { userId, coupons: { some: { couponId: coupon.id } } },
+      where: { userId, appliedCoupons: { some: { couponId: coupon.id } } },
     });
     if (userUsage >= coupon.perCustomerLimit) return null;
   }
@@ -384,7 +394,7 @@ function formatCartResponse(cart: CartWithItems) {
       subtotal: subtotal.toNumber(),
       formattedSubtotal: formatPEN(subtotal.toNumber()),
       discountPercent,
-      weight: variant.weight?.toNumber() ?? product.weight?.toNumber(),
+      weight: variant.weight == null ? (product.weight == null ? undefined : Number(product.weight)) : Number(variant.weight),
       inStock: !variant.trackInventory || (variant.inventory?.availableQty ?? 0) >= item.quantity,
       availableQty: variant.inventory?.availableQty ?? 0,
       maxQty: variant.trackInventory ? (variant.inventory?.availableQty ?? 0) : 99,
@@ -481,6 +491,7 @@ interface CheckoutSummary {
 
 // GET /api/checkout - Obtener resumen de checkout
 export async function GET(request: NextRequest) {
+  if (!areSalesEnabled()) return salesUnavailable();
   try {
     const session = await auth();
     const userId = session?.user?.id ?? null;
@@ -591,6 +602,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/checkout?coupon=CODE - Aplicar cupón y recalcular
 export async function POST(request: NextRequest) {
+  if (!areSalesEnabled()) return salesUnavailable();
   try {
     const session = await auth();
     const userId = session?.user?.id ?? null;
@@ -886,6 +898,7 @@ export async function POST(request: NextRequest) {
           provider: paymentMethod === 'MERCADO_PAGO' ? 'mercadopago' : paymentMethod.toLowerCase(),
           status: 'PENDING',
           amount: total.toFixed(2),
+          netAmount: total.toFixed(2),
           currency: 'PEN',
           idempotencyKey,
         },
@@ -901,7 +914,7 @@ export async function POST(request: NextRequest) {
           weight: new Decimal(cart.items.reduce((sum, item) => {
             const variant = item.variant!;
             const product = item.product;
-            const weight = variant.weight?.toNumber() ?? product.weight?.toNumber() ?? 0;
+            const weight = variant.weight == null ? Number(product.weight ?? 0) : Number(variant.weight);
             return sum + weight * item.quantity;
           }, 0).toFixed(3)),
           declaredValue: total,
@@ -973,7 +986,9 @@ async function createMercadoPagoPreference(
   }
 
   try {
-    const { MercadoPagoConfig, Preference } = await import('mercadopago');
+    const mercadoPagoSdk = await import('mercadopago');
+    const MercadoPagoConfig = mercadoPagoSdk.default;
+    const { Preference } = mercadoPagoSdk;
     const client = new MercadoPagoConfig({ accessToken });
     const preference = new Preference(client);
 
@@ -1006,7 +1021,7 @@ async function createMercadoPagoPreference(
           phone: { area_code: '', number: shippingAddress.phone.replace(/\D/g, '') },
           address: {
             street_name: shippingAddress.addressLine1,
-            street_number: 'S/N',
+            street_number: Number.parseInt(shippingAddress.addressLine2 ?? '', 10) || undefined,
             zip_code: shippingAddress.district, // Usar distrito como referencia
           },
         },

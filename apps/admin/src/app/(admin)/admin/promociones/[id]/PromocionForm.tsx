@@ -94,7 +94,7 @@ export default function PromocionForm({ promocion }: PromocionFormProps) {
       const formData = new FormData();
       Object.entries(data).forEach(([key, value]) => {
         if (value !== null && value !== undefined && value !== '') {
-          formData.append(key, value);
+          formData.append(key, String(value));
         }
       });
 
@@ -252,7 +252,7 @@ export default function PromocionForm({ promocion }: PromocionFormProps) {
               {form.watch('type') === 'BUY_X_GET_Y' && (
                 <Alert variant="info">
                   <AlertDescription>
-                    Para "Compra X Lleva Y", configurar productos en la sección de productos vinculados.
+                    Para &quot;Compra X Lleva Y&quot;, configurar productos en la sección de productos vinculados.
                   </AlertDescription>
                 </Alert>
               )}

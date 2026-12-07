@@ -1,6 +1,6 @@
 import { GET } from '@/app/api/products/route';
 import { prisma } from '@pizca/database';
-import { mockProducts, resetMocks } from '@/tests/setup';
+import { mockProducts, resetMocks } from '../../setup';
 
 // Mock NextRequest
 function createMockRequest(searchParams?: Record<string, string>) {
@@ -28,7 +28,7 @@ describe('/api/products', () => {
     const data = await response.json();
     expect(data.products).toHaveLength(1);
     expect(data.products[0].name).toBe('Ají Amarillo');
-    expect(data.products[0].formattedPrice).toBe('S/ 25.50');
+    expect(data.products[0].formattedPrice.replace(/\u00a0/g, ' ')).toBe('S/ 25.50');
     expect(data.pagination.page).toBe(1);
     expect(data.pagination.limit).toBe(12);
     expect(data.pagination.total).toBe(1);
@@ -278,14 +278,14 @@ describe('/api/products', () => {
     expect(product.slug).toBe('aji-amarillo');
     expect(product.basePrice).toBe(25.50);
     expect(product.compareAtPrice).toBe(30.00);
-    expect(product.formattedPrice).toBe('S/ 25.50');
-    expect(product.formattedCompareAtPrice).toBe('S/ 30.00');
+    expect(product.formattedPrice.replace(/\u00a0/g, ' ')).toBe('S/ 25.50');
+    expect(product.formattedCompareAtPrice.replace(/\u00a0/g, ' ')).toBe('S/ 30.00');
     expect(product.discountPercent).toBe(15); // (30-25.5)/30 * 100 = 15%
     expect(product.brand).toEqual({ id: 'brand_1', name: 'Pizca', slug: 'pizca' });
     expect(product.categories).toHaveLength(1);
     expect(product.primaryImage).toEqual({ url: '/images/aji.jpg', alt: 'Ají' });
     expect(product.variants).toHaveLength(1);
-    expect(product.variants[0].formattedPrice).toBe('S/ 25.50');
+    expect(product.variants[0].formattedPrice.replace(/\u00a0/g, ' ')).toBe('S/ 25.50');
     expect(product.inStock).toBe(true);
   });
 });

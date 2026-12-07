@@ -1,16 +1,22 @@
 import { POST, GET } from '@/app/api/webhooks/mercadopago/route';
 import { prisma } from '@pizca/database';
-import { mockOrder, resetMocks } from '@/tests/setup';
+import { mockOrder, resetMocks } from '../../setup';
+import { createHmac } from 'node:crypto';
 
 // Mock NextRequest
 function createMockRequest(body: any, headers?: Record<string, string>) {
+  const requestId = headers?.['x-request-id'] ?? 'req_test_123';
+  const timestamp = '1234567890';
+  const signature = createHmac('sha256', process.env.MERCADOPAGO_WEBHOOK_SECRET ?? 'test-secret')
+    .update(`id:${requestId};request-id:${requestId};ts:${timestamp};`)
+    .digest('hex');
   return new Request('http://localhost:3000/api/webhooks/mercadopago', {
     method: 'POST',
     body: JSON.stringify(body),
     headers: {
       'Content-Type': 'application/json',
-      'x-signature': 'ts=1234567890,v1=testhash',
-      'x-request-id': 'req_test_123',
+      'x-signature': `ts=${timestamp},v1=${signature}`,
+      'x-request-id': requestId,
       ...headers,
     },
   });
@@ -46,7 +52,7 @@ describe('/api/webhooks/mercadopago', () => {
 
       jest.mocked(prisma.order.findUnique).mockResolvedValue({
         ...mockOrder,
-        payment: { id: 'pay_test_1' },
+        payments: [{ id: 'pay_test_1', status: 'PENDING', paymentMethod: 'MERCADO_PAGO' }],
         shipment: { id: 'ship_test_1' },
         items: mockOrder.items || [],
       });
@@ -79,9 +85,9 @@ describe('/api/webhooks/mercadopago', () => {
       expect(data.status).toBe('approved');
       expect(mockTx.payment.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { orderId: mockOrder.id },
+          where: { id: 'pay_test_1' },
           data: expect.objectContaining({
-            status: 'COMPLETED',
+            status: 'APPROVED',
             providerPaymentId: '123456789',
           }),
         })
@@ -92,7 +98,7 @@ describe('/api/webhooks/mercadopago', () => {
           data: expect.objectContaining({
             status: 'PAYMENT_CONFIRMED',
             paidAmount: mockOrder.total,
-            balanceDue: '0',
+            balanceDue: 0,
           }),
         })
       );
@@ -109,7 +115,7 @@ describe('/api/webhooks/mercadopago', () => {
 
       jest.mocked(prisma.order.findUnique).mockResolvedValue({
         ...mockOrder,
-        payment: { id: 'pay_test_1' },
+        payments: [{ id: 'pay_test_1', status: 'PENDING', paymentMethod: 'MERCADO_PAGO' }],
         shipment: { id: 'ship_test_1' },
         items: [],
       });
@@ -138,7 +144,7 @@ describe('/api/webhooks/mercadopago', () => {
       expect(mockTx.payment.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            status: 'FAILED',
+            status: 'REJECTED',
             failureReason: 'cc_rejected_insufficient_amount',
           }),
         })
@@ -146,7 +152,7 @@ describe('/api/webhooks/mercadopago', () => {
       expect(mockTx.order.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            status: 'PAYMENT_FAILED',
+            status: 'ON_HOLD',
           }),
         })
       );
@@ -163,7 +169,7 @@ describe('/api/webhooks/mercadopago', () => {
 
       jest.mocked(prisma.order.findUnique).mockResolvedValue({
         ...mockOrder,
-        payment: { id: 'pay_test_1' },
+        payments: [{ id: 'pay_test_1', status: 'PENDING', paymentMethod: 'MERCADO_PAGO' }],
         shipment: { id: 'ship_test_1' },
         items: [],
       });
@@ -202,7 +208,7 @@ describe('/api/webhooks/mercadopago', () => {
 
       jest.mocked(prisma.order.findUnique).mockResolvedValue({
         ...mockOrder,
-        payment: { id: 'pay_test_1' },
+        payments: [{ id: 'pay_test_1', status: 'PENDING', paymentMethod: 'MERCADO_PAGO' }],
         shipment: { id: 'ship_test_1' },
         items: [],
       });
@@ -285,7 +291,7 @@ describe('/api/webhooks/mercadopago', () => {
 
       jest.mocked(prisma.order.findUnique).mockResolvedValue({
         ...mockOrder,
-        payment: { id: 'pay_test_1' },
+        payments: [{ id: 'pay_test_1', status: 'PENDING', paymentMethod: 'MERCADO_PAGO' }],
         shipment: { id: 'ship_test_1' },
         items: [],
       });

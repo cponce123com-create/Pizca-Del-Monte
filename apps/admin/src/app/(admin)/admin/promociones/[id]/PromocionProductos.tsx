@@ -12,11 +12,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { formatPEN } from '@pizca/utils';
+import { formatPEN } from '@/lib/currency';
 
 interface PromocionProductosProps {
   promocion: {
     id: string;
+    appliesToAll: boolean;
     products: Array<{
       id: string;
       productId: string | null;
@@ -143,7 +144,7 @@ export default function PromocionProductos({ promocion, adminId }: PromocionProd
     return labels[type as keyof typeof labels] || type;
   };
 
-  if (promocion.promocion.appliesToAll) {
+  if (promocion.appliesToAll) {
     return (
       <Card>
         <CardHeader>
@@ -263,7 +264,7 @@ export default function PromocionProductos({ promocion, adminId }: PromocionProd
           <div className="text-center py-8 text-muted-foreground">
             <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p className="font-medium">No hay productos vinculados</p>
-            <p className="text-sm">Haz clic en "Vincular" para agregar productos, variantes, categorías o colecciones</p>
+            <p className="text-sm">Haz clic en &quot;Vincular&quot; para agregar productos, variantes, categorías o colecciones</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
