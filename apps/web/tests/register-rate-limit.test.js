@@ -21,6 +21,7 @@ jest.mock('@/lib/security/auth-rate-limit', () => ({
   getClientIp: (...args) => mockGetClientIp(...args),
 }));
 
+jest.resetModules();
 const { NextRequest } = require('next/server');
 const { POST } = require('../src/app/api/auth/register/route');
 

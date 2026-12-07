@@ -2,12 +2,13 @@ import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
+import { checkPostgresAuthRateLimit } from './postgres-auth-rate-limit';
 
 export const AUTH_RATE_LIMITS = {
-  'login:ip': { requests: 30, window: '15 m' },
-  'login:identity': { requests: 10, window: '15 m' },
-  'register:ip': { requests: 10, window: '1 h' },
-  'register:identity': { requests: 3, window: '1 h' },
+  'login:ip': { requests: 30, window: '15 m', windowSeconds: 900 },
+  'login:identity': { requests: 10, window: '15 m', windowSeconds: 900 },
+  'register:ip': { requests: 10, window: '1 h', windowSeconds: 3600 },
+  'register:identity': { requests: 3, window: '1 h', windowSeconds: 3600 },
 } as const;
 
 export type AuthRateLimitScope = keyof typeof AUTH_RATE_LIMITS;
@@ -70,9 +71,8 @@ function hashIdentifier(scope: AuthRateLimitScope, identifier: string): string {
 }
 
 /**
- * Each check is stored in Upstash so limits are shared by application instances.
- * With no store, production fails closed; local development and tests can run
- * without Redis credentials. Do not use an in-memory limiter as a production fallback.
+ * Authentication limits are shared by application instances. Production fails
+ * closed if its selected backend or signing secret is unavailable.
  */
 export async function checkAuthRateLimits(
   checks: readonly AuthRateLimitCheck[]
@@ -83,21 +83,24 @@ export async function checkAuthRateLimits(
   const hasToken = Boolean(process.env.UPSTASH_REDIS_REST_TOKEN);
   const isProduction = process.env.NODE_ENV === 'production';
 
-  if (!hasUrl && !hasToken && !isProduction) return { status: 'allowed' };
-  if (!hasUrl || !hasToken) return { status: 'unavailable' };
+  const usePostgres = process.env.AUTH_RATE_LIMIT_BACKEND === 'postgres';
+  if (!usePostgres && !hasUrl && !hasToken && !isProduction) return { status: 'allowed' };
+  if (usePostgres ? !process.env.DATABASE_URL : !hasUrl || !hasToken) return { status: 'unavailable' };
   if (isProduction && !process.env.AUTH_SECRET && !process.env.NEXTAUTH_SECRET) {
     return { status: 'unavailable' };
   }
 
   try {
-    const limiters = getLimiterSet();
-    if (!limiters) return { status: 'unavailable' };
-
-    const results = await Promise.all(
-      checks.map(({ scope, identifier }) =>
-        limiters[scope].limit(hashIdentifier(scope, identifier))
-      )
-    );
+    const limiters = usePostgres ? null : getLimiterSet();
+    const results = await Promise.all(checks.map(({ scope, identifier }) => {
+      const key = hashIdentifier(scope, identifier);
+      if (!usePostgres) {
+        if (!limiters) throw new Error('Authentication rate limiter is unavailable');
+        return limiters[scope].limit(key);
+      }
+      const { requests, windowSeconds } = AUTH_RATE_LIMITS[scope];
+      return checkPostgresAuthRateLimit(key, requests, windowSeconds);
+    }));
     const blocked = results.filter((result) => !result.success);
 
     if (blocked.length === 0) return { status: 'allowed' };

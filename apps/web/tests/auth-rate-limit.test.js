@@ -1,4 +1,9 @@
 const mockLimit = jest.fn();
+const mockPostgresLimit = jest.fn();
+
+jest.mock('../src/lib/security/postgres-auth-rate-limit', () => ({
+  checkPostgresAuthRateLimit: (...args) => mockPostgresLimit(...args),
+}));
 const mockSlidingWindow = jest.fn((requests, window) => ({ requests, window }));
 
 jest.mock('@upstash/redis', () => ({
@@ -32,6 +37,7 @@ beforeEach(() => {
   jest.resetModules();
   jest.clearAllMocks();
   clearUpstashEnv();
+  delete process.env.AUTH_RATE_LIMIT_BACKEND;
   process.env.NODE_ENV = 'test';
   process.env.NEXTAUTH_SECRET = 'test-secret';
 });
@@ -97,5 +103,37 @@ test('deniega solicitudes en producción cuando Upstash no está disponible', as
 
   await expect(checkAuthRateLimits([
     { scope: 'register:ip', identifier: '203.0.113.7' },
+  ])).resolves.toEqual({ status: 'unavailable' });
+});
+
+test('aplica las mismas cuotas por IP y correo en el backend de Postgres', async () => {
+  process.env.NODE_ENV = 'production';
+  process.env.AUTH_RATE_LIMIT_BACKEND = 'postgres';
+  process.env.DATABASE_URL = 'postgresql://local/test';
+  mockPostgresLimit.mockResolvedValueOnce({ success: true, reset: Date.now() + 45_000 });
+  mockPostgresLimit.mockResolvedValueOnce({ success: false, reset: Date.now() + 45_000 });
+  const { checkAuthRateLimits } = require('../src/lib/security/auth-rate-limit');
+
+  const result = await checkAuthRateLimits([
+    { scope: 'register:ip', identifier: '203.0.113.7' },
+    { scope: 'register:identity', identifier: 'TEST@example.com' },
+  ]);
+
+  expect(result.status).toBe('limited');
+  expect(result.retryAfterSeconds).toBeGreaterThan(0);
+  expect(mockPostgresLimit).toHaveBeenNthCalledWith(1, expect.stringMatching(/^[a-f0-9]{64}$/), 10, 3600);
+  expect(mockPostgresLimit).toHaveBeenNthCalledWith(2, expect.stringMatching(/^[a-f0-9]{64}$/), 3, 3600);
+  expect(mockLimit).not.toHaveBeenCalled();
+});
+
+test('falla cerrado cuando el backend Postgres no responde', async () => {
+  process.env.NODE_ENV = 'production';
+  process.env.AUTH_RATE_LIMIT_BACKEND = 'postgres';
+  process.env.DATABASE_URL = 'postgresql://local/test';
+  mockPostgresLimit.mockRejectedValue(new Error('database unavailable'));
+  const { checkAuthRateLimits } = require('../src/lib/security/auth-rate-limit');
+
+  await expect(checkAuthRateLimits([
+    { scope: 'login:ip', identifier: '203.0.113.7' },
   ])).resolves.toEqual({ status: 'unavailable' });
 });

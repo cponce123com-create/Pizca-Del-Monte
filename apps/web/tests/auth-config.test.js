@@ -24,7 +24,8 @@ jest.mock('next-auth', () => ({
   },
 }));
 
-require('../src/lib/auth/config');
+jest.resetModules();
+jest.requireActual('../src/lib/auth/config');
 
 const user = {
   id: 'user-1',
